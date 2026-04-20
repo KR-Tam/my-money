@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="MY MONEY">
+<title>MY MONEY</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── 기본 변수 ── */
+:root {
+  --bg:       #080C14;
+  --surface:  #0F1623;
+  --surface2: #172033;
+  --border:   rgba(255,255,255,0.06);
+  --border2:  rgba(255,255,255,0.12);
+  --blue:     #4F8EF7;
+  --green:    #0FE0A0;
+  --amber:    #F7C04F;
+  --red:      #F74F6A;
+  --purple:   #A855F7;
+  --text:     #EEF2FF;
+  --muted:    #4B5A73;
+  --muted2:   #7C8FA8;
+  --font:     'Noto Sans KR', sans-serif;
+  --mono:     'JetBrains Mono', monospace;
+  --display:  'Bebas Neue', cursive;
+  --radius:   20px;
+  --nav-h:    72px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── 배경 ambient glow ── */
+.bg-glow {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-glow-1 {
+  top: -180px; left: -80px;
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(79,142,247,0.10) 0%, transparent 70%);
+}
+.bg-glow-2 {
+  bottom: 100px; right: -100px;
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, rgba(15,224,160,0.07) 0%, transparent 70%);
+}
+
+/* ── 앱 레이아웃 ── */
+.app {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 탑바 ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 52px 22px 14px;
+  flex-shrink: 0;
+}
+.topbar-logo {
+  font-family: var(--display);
+  font-size: 28px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #4F8EF7, #0FE0A0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.topbar-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted2);
+}
+
+/* ── 페이지 컨테이너 ── */
+.pages {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 18px calc(var(--nav-h) + 20px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  -webkit-overflow-scrolling: touch;
+}
+.page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateY(0);
+}
+
+/* ── 하단 네비 ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  height: var(--nav-h);
+  background: rgba(15,22,35,0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 100;
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 20px;
+  border-radius: 14px;
+  transition: all 0.2s;
+  font-family: var(--font);
+}
+.nav-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.nav-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s;
+  letter-spacing: 0.3px;
+}
+.nav-btn.active .nav-label { color: var(--blue); }
+.nav-btn.active .nav-icon { transform: scale(1.15); }
+.nav-btn:active { transform: scale(0.93); }
+
+/* ══════════════════════════════
+   대시보드
+══════════════════════════════ */
+
+/* 총자산 히어로 */
+.hero {
+  background: linear-gradient(145deg, #0F1E35 0%, #0F1623 100%);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 24px 22px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  background: radial-gradient(circle, rgba(79,142,247,0.15) 0%, transparent 70%);
+}
+.hero-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted2);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.hero-amount {
+  font-family: var(--display);
+  font-size: 52px;
+  letter-spacing: 1px;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.hero-unit {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted2);
+  margin-left: 2px;
+}
+.hero-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.hero-change.up {
+  color: var(--green);
+  background: rgba(15,224,160,0.1);
+  border: 1px solid rgba(15,224,160,0.2);
+}
+.hero-change.down {
+  color: var(--red);
+  background: rgba(247,79,106,0.1);
+  border: 1px solid rgba(247,79,106,0.2);
+}
+
+/* 목표 달성률 */
+.goal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  animation: fadeUp 0.4s ease 0.05s both;
+}
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.goal-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.goal-pct {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--amber);
+}
+.goal-bar-bg {
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.goal-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  border-radius: 8px;
+  transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+}
+.goal-desc {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted2);
+}
+.goal-desc span { color: var(--amber); font-weight: 600; }
+
+/* 통화별 자산 */
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 20px;
+}
+.currency-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+  animation: fadeUp 0.4s ease 0.1s both;
+}
+.currency-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 12px;
+  text-align: center;
+}
+.currency-flag { font-size: 22px; margin-bottom: 6px; }
+.currency-label {
+  font-size: 10px;
+  color: var(--muted2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.currency-amount {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* 수익 비교 카드 */
+.income-compare {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  animation: fadeUp 0.4s ease 0.15s both;
+}
+.income-compare-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.income-compare-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.income-diff {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 10px;
+}
+.income-diff.up { color: var(--green); background: rgba(15,224,160,0.1); }
+.income-diff.down { color: var(--red); background: rgba(247,79,106,0.1); }
+.income-diff.same { color: var(--muted2); background: var(--surface2); }
+
+.income-bars {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  height: 80px;
+  margin-bottom: 10px;
+}
+.income-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.income-bar-wrap {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+}
+.income-bar {
+  width: 36px;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  min-height: 4px;
+}
+.income-bar.last { background: var(--surface2); }
+.income-bar.this { background: linear-gradient(180deg, var(--blue), var(--purple)); }
+.income-bar-label {
+  font-size: 10px;
+  color: var(--muted2);
+  font-family: var(--mono);
+}
+.income-bar-value {
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* 자산 목록 미니 */
+.asset-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeUp 0.4s ease 0.2s both;
+}
+.asset-mini-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s;
+  active: transform scale(0.98);
+}
+.asset-mini-card:active { transform: scale(0.98); background: var(--surface2); }
+.asset-mini-left { display: flex; align-items: center; gap: 12px; }
+.asset-mini-icon {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.asset-mini-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.asset-mini-sub { font-size: 11px; color: var(--muted2); }
+.asset-mini-right { text-align: right; }
+.asset-mini-amount {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+.asset-mini-currency {
+  font-size: 10px;
+  color: var(--muted2);
+  font-family: var(--mono);
+  margin-top: 2px;
+}
+
+/* ══════════════════════════════
+   자산 관리 페이지
+══════════════════════════════ */
+.add-btn-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.btn-add {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--blue);
+  border: none;
+  border-radius: 20px;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font);
+  padding: 9px 18px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-add:active { opacity: 0.8; }
+
+.asset-type-tabs {
+  display: flex; gap: 6px;
+  background: var(--surface);
+  padding: 5px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.type-tab {
+  flex: 1; padding: 8px 4px;
+  border: none; background: none;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 700;
+  color: var(--muted);
+  cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+  letter-spacing: 0.3px;
+}
+.type-tab.active { background: var(--blue); color: white; }
+
+.asset-full-list { display: flex; flex-direction: column; gap: 10px; }
+.asset-full-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  animation: fadeUp 0.3s ease both;
+}
+.asset-full-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 12px;
+}
+.asset-full-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.asset-full-type {
+  font-size: 10px; color: var(--muted2);
+  background: var(--surface2);
+  padding: 2px 8px; border-radius: 8px;
+  display: inline-block;
+}
+.asset-full-amount {
+  font-family: var(--mono);
+  font-size: 18px; font-weight: 700;
+  text-align: right;
+}
+.asset-full-currency { font-size: 10px; color: var(--muted2); text-align: right; margin-top: 2px; }
+.asset-full-bottom {
+  display: flex; gap: 8px;
+}
+.asset-tag {
+  font-size: 11px; font-family: var(--mono);
+  padding: 3px 9px; border-radius: 8px;
+  background: var(--surface2); color: var(--muted2);
+}
+.asset-tag.green { color: var(--green); background: rgba(15,224,160,0.08); }
+.asset-tag.red { color: var(--red); background: rgba(247,79,106,0.08); }
+.asset-tag.blue { color: var(--blue); background: rgba(79,142,247,0.08); }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--muted);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; margin-bottom: 4px; }
+.empty-sub { font-size: 12px; color: var(--muted); }
+
+/* ══════════════════════════════
+   수익 기록 페이지
+══════════════════════════════ */
+.income-summary-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 14px;
+}
+.income-summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  animation: fadeUp 0.3s ease both;
+}
+.income-summary-label { font-size: 11px; color: var(--muted2); margin-bottom: 8px; font-weight: 600; }
+.income-summary-amount { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.income-summary-amount.green { color: var(--green); }
+.income-summary-amount.blue { color: var(--blue); }
+
+.income-list { display: flex; flex-direction: column; gap: 10px; }
+.income-record {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  animation: fadeUp 0.3s ease both;
+}
+.income-record-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.income-record-month { font-size: 13px; font-weight: 700; font-family: var(--mono); }
+.income-record-total { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--green); }
+.income-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.income-tag-item {
+  font-size: 11px; font-family: var(--mono);
+  padding: 3px 9px; border-radius: 8px;
+}
+
+/* ══════════════════════════════
+   설정 페이지
+══════════════════════════════ */
+.setting-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 14px;
+  animation: fadeUp 0.3s ease both;
+}
+.setting-group-title {
+  font-size: 11px; font-weight: 700;
+  color: var(--muted2); letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row:active { background: var(--surface2); }
+.setting-row-left { }
+.setting-row-label { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.setting-row-sub { font-size: 11px; color: var(--muted2); }
+.setting-row-value {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  color: var(--blue);
+}
+.setting-row-arrow { color: var(--muted); font-size: 14px; margin-left: 8px; }
+
+/* ══════════════════════════════
+   모달
+══════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 28px 28px 0 0;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  width: 100%; max-width: 430px;
+  animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal-title { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+
+/* 폼 */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  color: var(--muted2); letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.form-input, .form-select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 13px 14px;
+  font-size: 15px;
+  color: var(--text);
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+.form-input:focus, .form-select:focus { border-color: var(--blue); }
+.form-row { display: flex; gap: 10px; }
+.form-row .form-group { flex: 1; }
+
+.type-selector {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin-bottom: 16px;
+}
+.type-sel-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 12px 6px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+}
+.type-sel-btn.active {
+  border-color: var(--blue);
+  background: rgba(79,142,247,0.12);
+}
+.type-sel-icon { font-size: 20px; }
+.type-sel-label { font-size: 10px; color: var(--muted2); font-weight: 600; }
+.type-sel-btn.active .type-sel-label { color: var(--blue); }
+
+.currency-selector {
+  display: flex; gap: 8px; margin-bottom: 16px;
+}
+.currency-sel-btn {
+  flex: 1; padding: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer; transition: all 0.2s;
+  font-family: var(--font);
+  font-size: 13px; font-weight: 600;
+  color: var(--muted2);
+  text-align: center;
+}
+.currency-sel-btn.active {
+  border-color: var(--green);
+  background: rgba(15,224,160,0.1);
+  color: var(--green);
+}
+
+.btn-primary {
+  width: 100%; padding: 16px;
+  background: var(--blue);
+  border: none; border-radius: 14px;
+  color: white; font-size: 16px; font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer; margin-top: 8px;
+  transition: opacity 0.2s;
+}
+.btn-primary:active { opacity: 0.8; }
+.btn-cancel {
+  width: 100%; padding: 12px;
+  background: none; border: none;
+  color: var(--muted2); font-size: 14px;
+  font-family: var(--font); cursor: pointer;
+  margin-top: 4px;
+}
+
+/* ── 애니메이션 ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(14px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes slideUp {
+  from { transform:translateY(100%); }
+  to { transform:translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<div class="app">
+
+  <!-- 탑바 -->
+  <div class="topbar">
+    <div class="topbar-logo">MY MONEY</div>
+    <div class="topbar-date" id="topbar-date"></div>
+  </div>
+
+  <!-- 페이지들 -->
+  <div class="pages">
+
+    <!-- ① 대시보드 -->
+    <div class="page active" id="page-dash">
+
+      <!-- 총자산 히어로 -->
+      <div class="hero">
+        <div class="hero-label">총 자산 (원화 기준)</div>
+        <div class="hero-amount" id="hero-total">0<span class="hero-unit">원</span></div>
+        <div class="hero-change up" id="hero-change">지난달 대비 집계중…</div>
+      </div>
+
+      <!-- 목표 달성률 -->
+      <div class="goal-card">
+        <div class="goal-header">
+          <div class="goal-title">🎯 목표 달성률</div>
+          <div class="goal-pct" id="goal-pct">0%</div>
+        </div>
+        <div class="goal-bar-bg">
+          <div class="goal-bar-fill" id="goal-bar" style="width:0%"></div>
+        </div>
+        <div class="goal-desc">
+          <span>0원</span>
+          <span id="goal-remain">목표까지 <span id="goal-remain-amt">-</span> 남음</span>
+          <span id="goal-target">목표: -</span>
+        </div>
+      </div>
+
+      <!-- 통화별 자산 -->
+      <div class="section-title">통화별 자산</div>
+      <div class="currency-grid">
+        <div class="currency-card">
+          <div class="currency-flag">🇰🇷</div>
+          <div class="currency-label">원화</div>
+          <div class="currency-amount" id="cur-krw">-</div>
+        </div>
+        <div class="currency-card">
+          <div class="currency-flag">🇻🇳</div>
+          <div class="currency-label">베트남동</div>
+          <div class="currency-amount" id="cur-vnd">-</div>
+        </div>
+        <div class="currency-card">
+          <div class="currency-flag">💵</div>
+          <div class="currency-label">달러</div>
+          <div class="currency-amount" id="cur-usd">-</div>
+        </div>
+      </div>
+
+      <!-- 수익 비교 -->
+      <div class="income-compare">
+        <div class="income-compare-header">
+          <div class="income-compare-title">이번달 vs 지난달</div>
+          <div class="income-diff same" id="income-diff-badge">-</div>
+        </div>
+        <div class="income-bars">
+          <div class="income-bar-group">
+            <div class="income-bar-value" id="bar-last-val">0원</div>
+            <div class="income-bar-wrap">
+              <div class="income-bar last" id="bar-last" style="height:4px"></div>
+            </div>
+            <div class="income-bar-label">지난달</div>
+          </div>
+          <div class="income-bar-group">
+            <div class="income-bar-value" id="bar-this-val">0원</div>
+            <div class="income-bar-wrap">
+              <div class="income-bar this" id="bar-this" style="height:4px"></div>
+            </div>
+            <div class="income-bar-label">이번달</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자산 목록 미니 -->
+      <div class="section-title">보유 자산</div>
+      <div class="asset-mini-list" id="dash-asset-list">
+        <div class="empty-state">
+          <div class="empty-icon">💼</div>
+          <div class="empty-text">자산을 추가해보세요</div>
+          <div class="empty-sub">자산 탭에서 추가할 수 있어요</div>
+        </div>
+      </div>
+
+    </div><!-- /대시보드 -->
+
+    <!-- ② 자산 관리 -->
+    <div class="page" id="page-assets">
+      <div class="add-btn-row">
+        <button class="btn-add" onclick="openAssetModal()">＋ 자산 추가</button>
+      </div>
+      <div class="asset-type-tabs">
+        <button class="type-tab active" onclick="filterAssets('all',this)">전체</button>
+        <button class="type-tab" onclick="filterAssets('cash',this)">현금</button>
+        <button class="type-tab" onclick="filterAssets('stock',this)">주식</button>
+        <button class="type-tab" onclick="filterAssets('coin',this)">코인</button>
+        <button class="type-tab" onclick="filterAssets('realestate',this)">부동산</button>
+      </div>
+      <div class="asset-full-list" id="asset-full-list"></div>
+    </div>
+
+    <!-- ③ 수익 기록 -->
+    <div class="page" id="page-income">
+      <div class="add-btn-row">
+        <button class="btn-add" onclick="openIncomeModal()">＋ 수익 추가</button>
+      </div>
+      <div class="income-summary-row">
+        <div class="income-summary-card">
+          <div class="income-summary-label">이번달 수익</div>
+          <div class="income-summary-amount green" id="inc-this-total">0원</div>
+        </div>
+        <div class="income-summary-card">
+          <div class="income-summary-label">지난달 수익</div>
+          <div class="income-summary-amount blue" id="inc-last-total">0원</div>
+        </div>
+      </div>
+      <div class="income-list" id="income-list"></div>
+    </div>
+
+    <!-- ④ 설정 -->
+    <div class="page" id="page-settings">
+
+      <div class="setting-group">
+        <div class="setting-group-title">💱 환율 설정</div>
+        <div class="setting-row" onclick="openSettingModal('vnd')">
+          <div class="setting-row-left">
+            <div class="setting-row-label">🇻🇳 VND → KRW</div>
+            <div class="setting-row-sub">1만 VND 기준</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="setting-row-value" id="set-vnd-rate">-</div>
+            <div class="setting-row-arrow">›</div>
+          </div>
+        </div>
+        <div class="setting-row" onclick="openSettingModal('usd')">
+          <div class="setting-row-left">
+            <div class="setting-row-label">💵 USD → KRW</div>
+            <div class="setting-row-sub">1달러 기준</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="setting-row-value" id="set-usd-rate">-</div>
+            <div class="setting-row-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">💼 급여 설정</div>
+        <div class="setting-row" onclick="openSettingModal('salary')">
+          <div class="setting-row-left">
+            <div class="setting-row-label">월 급여</div>
+            <div class="setting-row-sub">베트남동 기준</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="setting-row-value" id="set-salary">-</div>
+            <div class="setting-row-arrow">›</div>
+          </div>
+        </div>
+        <div class="setting-row" onclick="openSettingModal('living')">
+          <div class="setting-row-left">
+            <div class="setting-row-label">월 생활비 (맥시멈)</div>
+            <div class="setting-row-sub">베트남동 기준</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="setting-row-value" id="set-living">-</div>
+            <div class="setting-row-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🎯 목표 자산</div>
+        <div class="setting-row" onclick="openSettingModal('goal')">
+          <div class="setting-row-left">
+            <div class="setting-row-label">목표 금액 (원화)</div>
+            <div class="setting-row-sub">현재: 1억원</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            <div class="setting-row-value" id="set-goal">-</div>
+            <div class="setting-row-arrow">›</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- 하단 네비 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage('dash')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">대시보드</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('assets')">
+      <span class="nav-icon">💼</span>
+      <span class="nav-label">자산</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('income')">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">수익</span>
+    </button>
+    <button class="nav-btn" onclick="switchPage('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">설정</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- ── 자산 추가 모달 ── -->
+<div class="modal-overlay" id="modal-asset">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">자산 추가</div>
+
+    <div class="type-selector">
+      <button class="type-sel-btn active" id="atype-cash" onclick="selectAssetType('cash')">
+        <span class="type-sel-icon">💵</span>
+        <span class="type-sel-label">현금·예금</span>
+      </button>
+      <button class="type-sel-btn" id="atype-stock" onclick="selectAssetType('stock')">
+        <span class="type-sel-icon">📈</span>
+        <span class="type-sel-label">주식</span>
+      </button>
+      <button class="type-sel-btn" id="atype-coin" onclick="selectAssetType('coin')">
+        <span class="type-sel-icon">🪙</span>
+        <span class="type-sel-label">코인</span>
+      </button>
+      <button class="type-sel-btn" id="atype-re" onclick="selectAssetType('realestate')">
+        <span class="type-sel-icon">🏠</span>
+        <span class="type-sel-label">부동산</span>
+      </button>
+    </div>
+
+    <!-- 현금 폼 -->
+    <div id="form-cash">
+      <div class="form-group">
+        <label class="form-label">이름</label>
+        <input class="form-input" id="a-cash-name" placeholder="예) 신한은행 정기예금" />
+      </div>
+      <div class="currency-selector">
+        <button class="currency-sel-btn active" id="cash-cur-krw" onclick="selectCashCurrency('KRW')">🇰🇷 원화</button>
+        <button class="currency-sel-btn" id="cash-cur-vnd" onclick="selectCashCurrency('VND')">🇻🇳 베트남동</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">잔액</label>
+        <input class="form-input" id="a-cash-amount" type="number" placeholder="10000000" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">금리 (연 %, 없으면 0)</label>
+        <input class="form-input" id="a-cash-rate" type="number" placeholder="3.5" step="0.1" />
+      </div>
+    </div>
+
+    <!-- 주식 폼 -->
+    <div id="form-stock" style="display:none">
+      <div class="form-group">
+        <label class="form-label">종목명</label>
+        <input class="form-input" id="a-stock-name" placeholder="예) 삼성전자" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">보유 수량</label>
+          <input class="form-input" id="a-stock-qty" type="number" placeholder="10" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">현재가 (원)</label>
+          <input class="form-input" id="a-stock-price" type="number" placeholder="75000" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 코인 폼 -->
+    <div id="form-coin" style="display:none">
+      <div class="form-group">
+        <label class="form-label">보유 USDT</label>
+        <input class="form-input" id="a-coin-amount" type="number" placeholder="1000" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">메모 (거래소 등)</label>
+        <input class="form-input" id="a-coin-memo" placeholder="예) 바이낸스" />
+      </div>
+    </div>
+
+    <!-- 부동산 폼 -->
+    <div id="form-re" style="display:none">
+      <div class="form-group">
+        <label class="form-label">물건명 / 주소</label>
+        <input class="form-input" id="a-re-name" placeholder="예) 서울 마포구 아파트" />
+      </div>
+      <div class="currency-selector">
+        <button class="currency-sel-btn active" id="re-cur-krw" onclick="selectReCurrency('KRW')">🇰🇷 원화</button>
+        <button class="currency-sel-btn" id="re-cur-vnd" onclick="selectReCurrency('VND')">🇻🇳 베트남동</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">취득가</label>
+          <input class="form-input" id="a-re-buy" type="number" placeholder="450000000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">현재 시가</label>
+          <input class="form-input" id="a-re-now" type="number" placeholder="530000000" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveAsset()">저장하기</button>
+    <button class="btn-cancel" onclick="closeModal('modal-asset')">취소</button>
+  </div>
+</div>
+
+<!-- ── 수익 추가 모달 ── -->
+<div class="modal-overlay" id="modal-income">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">수익 기록</div>
+
+    <div class="form-group">
+      <label class="form-label">연월</label>
+      <input class="form-input" id="inc-month" type="month" />
+    </div>
+
+    <div class="section-title" style="margin-top:4px">🇻🇳 베트남동 수익</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">급여 (VND)</label>
+        <input class="form-input" id="inc-salary" type="number" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">인센티브 (VND)</label>
+        <input class="form-input" id="inc-incentive" type="number" placeholder="0" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">부가수입 (VND)</label>
+      <input class="form-input" id="inc-extra-vnd" type="number" placeholder="0" />
+    </div>
+
+    <div class="section-title" style="margin-top:4px">🇰🇷 원화 수익</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">이자 (KRW)</label>
+        <input class="form-input" id="inc-interest" type="number" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">주식 배당/매각 (KRW)</label>
+        <input class="form-input" id="inc-stock" type="number" placeholder="0" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">기타 (KRW)</label>
+      <input class="form-input" id="inc-other-krw" type="number" placeholder="0" />
+    </div>
+
+    <div class="section-title" style="margin-top:4px">💵 달러 수익</div>
+    <div class="form-group">
+      <label class="form-label">코인 수익 (USDT)</label>
+      <input class="form-input" id="inc-coin" type="number" placeholder="0" step="0.01" />
+    </div>
+
+    <button class="btn-primary" onclick="saveIncome()">저장하기</button>
+    <button class="btn-cancel" onclick="closeModal('modal-income')">취소</button>
+  </div>
+</div>
+
+<!-- ── 설정 입력 모달 ── -->
+<div class="modal-overlay" id="modal-setting">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="setting-modal-title">설정</div>
+    <div class="form-group">
+      <label class="form-label" id="setting-modal-label">값</label>
+      <input class="form-input" id="setting-modal-input" type="number" />
+    </div>
+    <div style="font-size:12px;color:var(--muted2);margin-bottom:12px" id="setting-modal-hint"></div>
+    <button class="btn-primary" onclick="saveSetting()">저장</button>
+    <button class="btn-cancel" onclick="closeModal('modal-setting')">취소</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// 데이터 관리
+// ══════════════════════════════
+const KEY = 'mymoney_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || defaultData(); }
+  catch(e) { return defaultData(); }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function defaultData() {
+  return {
+    assets: [],
+    incomes: [],
+    settings: {
+      vndRate: 52,      // 1만VND → KRW
+      usdRate: 1380,    // 1USD → KRW
+      salary: 0,
+      living: 0,
+      goal: 100000000   // 1억
+    }
+  };
+}
+
+let state = load();
+
+// ══════════════════════════════
+// 유틸
+// ══════════════════════════════
+function fmtKRW(n) {
+  if (!n) return '0원';
+  if (n >= 100000000) return (n/100000000).toFixed(1).replace(/\.0$/,'') + '억원';
+  if (n >= 10000) return Math.round(n/10000).toLocaleString() + '만원';
+  return Math.round(n).toLocaleString() + '원';
+}
+function fmtNum(n) { return Math.round(n).toLocaleString(); }
+function fmtVND(n) { if (!n) return '0동'; return Math.round(n).toLocaleString() + '동'; }
+function fmtUSD(n) { if (!n) return '$0'; return '$' + n.toLocaleString(); }
+
+function toKRW(amount, currency) {
+  const s = state.settings;
+  if (currency === 'KRW') return amount;
+  if (currency === 'VND') return amount / 10000 * s.vndRate;
+  if (currency === 'USD') return amount * s.usdRate;
+  return amount;
+}
+
+function getAssetValueKRW(a) {
+  if (a.type === 'cash') return toKRW(a.amount, a.currency);
+  if (a.type === 'stock') return a.qty * a.price;
+  if (a.type === 'coin') return toKRW(a.amount, 'USD');
+  if (a.type === 'realestate') return toKRW(a.now, a.currency);
+  return 0;
+}
+
+function getThisMonth() { return new Date().toISOString().slice(0,7); }
+function getLastMonth() {
+  const d = new Date(); d.setMonth(d.getMonth()-1);
+  return d.toISOString().slice(0,7);
+}
+
+function incomeToKRW(inc) {
+  const s = state.settings;
+  const vnd = ((inc.salary||0) + (inc.incentive||0) + (inc.extraVnd||0)) / 10000 * s.vndRate;
+  const krw = (inc.interest||0) + (inc.stock||0) + (inc.otherKrw||0);
+  const usd = (inc.coin||0) * s.usdRate;
+  return vnd + krw + usd;
+}
+
+// ══════════════════════════════
+// 날짜
+// ══════════════════════════════
+function initDate() {
+  const now = new Date();
+  const opts = { month:'long', day:'numeric', weekday:'short' };
+  document.getElementById('topbar-date').textContent = now.toLocaleDateString('ko-KR', opts);
+}
+
+// ══════════════════════════════
+// 페이지 전환
+// ══════════════════════════════
+const pageMap = { dash:'page-dash', assets:'page-assets', income:'page-income', settings:'page-settings' };
+const navIdx  = { dash:0, assets:1, income:2, settings:3 };
+
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(pageMap[name]).classList.add('active');
+  document.querySelectorAll('.nav-btn')[navIdx[name]].classList.add('active');
+  render();
+}
+
+// ══════════════════════════════
+// 렌더링
+// ══════════════════════════════
+function render() {
+  renderDash();
+  renderAssets();
+  renderIncome();
+  renderSettings();
+}
+
+function renderDash() {
+  const s = state.settings;
+  const total = state.assets.reduce((sum, a) => sum + getAssetValueKRW(a), 0);
+
+  // 총자산
+  document.getElementById('hero-total').innerHTML = fmtKRW(total).replace('원','') + '<span class="hero-unit">원</span>';
+
+  // 지난달 대비 (수익 기반)
+  const thisM = state.incomes.find(i => i.month === getThisMonth());
+  const lastM = state.incomes.find(i => i.month === getLastMonth());
+  const thisInc = thisM ? incomeToKRW(thisM) : 0;
+  const lastInc = lastM ? incomeToKRW(lastM) : 0;
+  const diff = thisInc - lastInc;
+  const changeEl = document.getElementById('hero-change');
+  if (thisM) {
+    const sign = diff >= 0 ? '+' : '';
+    changeEl.textContent = `이번달 수익 ${sign}${fmtKRW(diff)} (지난달 대비)`;
+    changeEl.className = 'hero-change ' + (diff >= 0 ? 'up' : 'down');
+  } else {
+    changeEl.textContent = '이번달 수익을 입력해보세요';
+    changeEl.className = 'hero-change up';
+  }
+
+  // 목표 달성률
+  const goal = s.goal || 100000000;
+  const pct = Math.min(100, Math.round(total / goal * 100));
+  document.getElementById('goal-pct').textContent = pct + '%';
+  document.getElementById('goal-bar').style.width = pct + '%';
+  document.getElementById('goal-target').textContent = '목표: ' + fmtKRW(goal);
+  const remain = Math.max(0, goal - total);
+  document.getElementById('goal-remain-amt').textContent = fmtKRW(remain);
+
+  // 통화별
+  const krwTotal = state.assets.filter(a => a.currency==='KRW' || a.type==='stock')
+    .reduce((s,a) => s + getAssetValueKRW(a), 0);
+  const vndTotal = state.assets.filter(a => a.currency==='VND')
+    .reduce((s,a) => s + (a.type==='cash'? a.amount : a.now), 0);
+  const usdTotal = state.assets.filter(a => a.type==='coin')
+    .reduce((s,a) => s + a.amount, 0);
+
+  document.getElementById('cur-krw').textContent = fmtKRW(krwTotal);
+  document.getElementById('cur-vnd').textContent = vndTotal > 0 ? fmtNum(vndTotal) + '동' : '-';
+  document.getElementById('cur-usd').textContent = usdTotal > 0 ? '$' + usdTotal.toLocaleString() : '-';
+
+  // 수익 비교 바
+  const maxInc = Math.max(thisInc, lastInc, 1);
+  const lastH = Math.round(lastInc / maxInc * 70);
+  const thisH = Math.round(thisInc / maxInc * 70);
+  document.getElementById('bar-last').style.height = Math.max(4, lastH) + 'px';
+  document.getElementById('bar-this').style.height = Math.max(4, thisH) + 'px';
+  document.getElementById('bar-last-val').textContent = fmtKRW(lastInc);
+  document.getElementById('bar-this-val').textContent = fmtKRW(thisInc);
+
+  const badge = document.getElementById('income-diff-badge');
+  if (thisM || lastM) {
+    const sign = diff > 0 ? '+' : '';
+    badge.textContent = sign + fmtKRW(diff);
+    badge.className = 'income-diff ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : 'same');
+  } else {
+    badge.textContent = '수익 없음'; badge.className = 'income-diff same';
+  }
+
+  // 자산 미니 목록
+  const listEl = document.getElementById('dash-asset-list');
+  if (state.assets.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-text">자산을 추가해보세요</div><div class="empty-sub">자산 탭에서 추가할 수 있어요</div></div>`;
+    return;
+  }
+  listEl.innerHTML = state.assets.slice(0,5).map(a => {
+    const icon = {cash:'💵',stock:'📈',coin:'🪙',realestate:'🏠'}[a.type];
+    const color = {cash:'rgba(79,142,247,0.15)',stock:'rgba(15,224,160,0.15)',coin:'rgba(247,192,79,0.15)',realestate:'rgba(168,85,247,0.15)'}[a.type];
+    const val = getAssetValueKRW(a);
+    const cur = a.type==='coin' ? '$'+a.amount : a.type==='stock' ? fmtNum(a.qty)+'주' : '';
+    return `<div class="asset-mini-card">
+      <div class="asset-mini-left">
+        <div class="asset-mini-icon" style="background:${color}">${icon}</div>
+        <div>
+          <div class="asset-mini-name">${a.name}</div>
+          <div class="asset-mini-sub">${cur || (a.currency||'KRW')}</div>
+        </div>
+      </div>
+      <div class="asset-mini-right">
+        <div class="asset-mini-amount">${fmtKRW(val)}</div>
+        <div class="asset-mini-currency">원화 환산</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let assetFilter = 'all';
+function filterAssets(f, btn) {
+  assetFilter = f;
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAssets();
+}
+
+function renderAssets() {
+  const list = assetFilter === 'all' ? state.assets : state.assets.filter(a => a.type === assetFilter);
+  const el = document.getElementById('asset-full-list');
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-text">자산이 없어요</div><div class="empty-sub">+ 자산 추가 버튼을 눌러보세요</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map((a, idx) => {
+    const icon = {cash:'💵',stock:'📈',coin:'🪙',realestate:'🏠'}[a.type];
+    const valKRW = getAssetValueKRW(a);
+    let details = '';
+    let bottomTags = '';
+    if (a.type === 'cash') {
+      details = fmtKRW(a.amount) + ' (' + (a.currency==='VND'?'베트남동':'원화') + ')';
+      if (a.rate) bottomTags += `<span class="asset-tag blue">연 ${a.rate}%</span>`;
+    } else if (a.type === 'stock') {
+      details = fmtNum(a.qty) + '주 × ' + fmtNum(a.price) + '원';
+      const earn = valKRW - (a.buyPrice ? a.qty * a.buyPrice : 0);
+    } else if (a.type === 'coin') {
+      details = '$' + a.amount.toLocaleString() + ' USDT';
+    } else if (a.type === 'realestate') {
+      details = fmtKRW(a.now) + ' (' + (a.currency==='VND'?'베트남동':'원화') + ')';
+      if (a.buy) {
+        const earn = a.now - a.buy;
+        const earnPct = Math.round(earn / a.buy * 100);
+        bottomTags += `<span class="asset-tag ${earn>=0?'green':'red'}">${earn>=0?'+':''}${fmtKRW(earn)} (${earnPct}%)</span>`;
+      }
+    }
+    return `<div class="asset-full-card" style="animation-delay:${idx*0.05}s">
+      <div class="asset-full-top">
+        <div>
+          <div class="asset-full-name">${icon} ${a.name}</div>
+          <div class="asset-full-type">${details}</div>
+        </div>
+        <div>
+          <div class="asset-full-amount">${fmtKRW(valKRW)}</div>
+          <div class="asset-full-currency">원화 환산</div>
+          <button onclick="deleteAsset(${a.id})" style="background:rgba(247,79,106,0.1);border:none;color:var(--red);border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;margin-top:4px;font-family:var(--font)">삭제</button>
+        </div>
+      </div>
+      ${bottomTags ? `<div class="asset-full-bottom">${bottomTags}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderIncome() {
+  const thisM = state.incomes.find(i => i.month === getThisMonth());
+  const lastM = state.incomes.find(i => i.month === getLastMonth());
+  document.getElementById('inc-this-total').textContent = thisM ? fmtKRW(incomeToKRW(thisM)) : '0원';
+  document.getElementById('inc-last-total').textContent = lastM ? fmtKRW(incomeToKRW(lastM)) : '0원';
+
+  const el = document.getElementById('income-list');
+  if (state.incomes.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">수익 기록이 없어요</div><div class="empty-sub">+ 수익 추가 버튼을 눌러보세요</div></div>`;
+    return;
+  }
+  el.innerHTML = [...state.incomes].sort((a,b) => b.month.localeCompare(a.month)).map((inc, idx) => {
+    const total = incomeToKRW(inc);
+    const tags = [];
+    if (inc.salary) tags.push(`<span class="income-tag-item" style="background:rgba(79,142,247,0.1);color:var(--blue)">급여 ${fmtVND(inc.salary)}</span>`);
+    if (inc.incentive) tags.push(`<span class="income-tag-item" style="background:rgba(15,224,160,0.1);color:var(--green)">인센 ${fmtVND(inc.incentive)}</span>`);
+    if (inc.extraVnd) tags.push(`<span class="income-tag-item" style="background:rgba(247,192,79,0.1);color:var(--amber)">부가 ${fmtVND(inc.extraVnd)}</span>`);
+    if (inc.interest) tags.push(`<span class="income-tag-item" style="background:rgba(15,224,160,0.1);color:var(--green)">이자 ${fmtKRW(inc.interest)}</span>`);
+    if (inc.stock) tags.push(`<span class="income-tag-item" style="background:rgba(168,85,247,0.1);color:var(--purple)">주식 ${fmtKRW(inc.stock)}</span>`);
+    if (inc.coin) tags.push(`<span class="income-tag-item" style="background:rgba(247,192,79,0.1);color:var(--amber)">코인 $${inc.coin}</span>`);
+    if (inc.otherKrw) tags.push(`<span class="income-tag-item" style="background:var(--surface2);color:var(--muted2)">기타 ${fmtKRW(inc.otherKrw)}</span>`);
+    return `<div class="income-record" style="animation-delay:${idx*0.05}s">
+      <div class="income-record-top">
+        <div class="income-record-month">${inc.month}</div>
+        <div class="income-record-total">${fmtKRW(total)}</div>
+      </div>
+      <div class="income-tags">${tags.join('')}</div>
+      <div style="margin-top:8px">
+        <button onclick="deleteIncome(${inc.id})" style="background:rgba(247,79,106,0.1);border:none;color:var(--red);border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:var(--font)">삭제</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSettings() {
+  const s = state.settings;
+  document.getElementById('set-vnd-rate').textContent = s.vndRate ? s.vndRate + '원' : '미설정';
+  document.getElementById('set-usd-rate').textContent = s.usdRate ? s.usdRate.toLocaleString() + '원' : '미설정';
+  document.getElementById('set-salary').textContent = s.salary ? fmtVND(s.salary) : '미설정';
+  document.getElementById('set-living').textContent = s.living ? fmtVND(s.living) : '미설정';
+  document.getElementById('set-goal').textContent = s.goal ? fmtKRW(s.goal) : '미설정';
+}
+
+// ══════════════════════════════
+// 자산 추가
+// ══════════════════════════════
+let currentAssetType = 'cash';
+let cashCurrency = 'KRW';
+let reCurrency = 'KRW';
+
+function openAssetModal() {
+  selectAssetType('cash');
+  ['a-cash-name','a-cash-amount','a-cash-rate','a-stock-name','a-stock-qty','a-stock-price','a-coin-amount','a-coin-memo','a-re-name','a-re-buy','a-re-now'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('modal-asset').classList.add('open');
+}
+
+function selectAssetType(type) {
+  currentAssetType = type;
+  ['cash','stock','coin','re'].forEach(t => {
+    document.getElementById('atype-' + t).classList.toggle('active', t === (type==='realestate'?'re':type));
+    document.getElementById('form-' + t).style.display = t === (type==='realestate'?'re':type) ? 'block' : 'none';
+  });
+}
+
+function selectCashCurrency(cur) {
+  cashCurrency = cur;
+  document.getElementById('cash-cur-krw').classList.toggle('active', cur==='KRW');
+  document.getElementById('cash-cur-vnd').classList.toggle('active', cur==='VND');
+}
+
+function selectReCurrency(cur) {
+  reCurrency = cur;
+  document.getElementById('re-cur-krw').classList.toggle('active', cur==='KRW');
+  document.getElementById('re-cur-vnd').classList.toggle('active', cur==='VND');
+}
+
+function saveAsset() {
+  const id = Date.now();
+  let asset = null;
+  if (currentAssetType === 'cash') {
+    const name = document.getElementById('a-cash-name').value.trim();
+    const amount = parseFloat(document.getElementById('a-cash-amount').value) || 0;
+    const rate = parseFloat(document.getElementById('a-cash-rate').value) || 0;
+    if (!name) return alert('이름을 입력해주세요');
+    asset = { id, type:'cash', name, currency: cashCurrency, amount, rate };
+  } else if (currentAssetType === 'stock') {
+    const name = document.getElementById('a-stock-name').value.trim();
+    const qty = parseFloat(document.getElementById('a-stock-qty').value) || 0;
+    const price = parseFloat(document.getElementById('a-stock-price').value) || 0;
+    if (!name) return alert('종목명을 입력해주세요');
+    asset = { id, type:'stock', name, currency:'KRW', qty, price };
+  } else if (currentAssetType === 'coin') {
+    const amount = parseFloat(document.getElementById('a-coin-amount').value) || 0;
+    const memo = document.getElementById('a-coin-memo').value.trim();
+    asset = { id, type:'coin', name: memo || 'USDT', currency:'USD', amount };
+  } else if (currentAssetType === 'realestate') {
+    const name = document.getElementById('a-re-name').value.trim();
+    const buy = parseFloat(document.getElementById('a-re-buy').value) || 0;
+    const now = parseFloat(document.getElementById('a-re-now').value) || 0;
+    if (!name) return alert('물건명을 입력해주세요');
+    asset = { id, type:'realestate', name, currency: reCurrency, buy, now };
+  }
+  if (asset) { state.assets.push(asset); save(); closeModal('modal-asset'); render(); }
+}
+
+function deleteAsset(id) {
+  if (!confirm('삭제할까요?')) return;
+  state.assets = state.assets.filter(a => a.id !== id);
+  save(); render();
+}
+
+// ══════════════════════════════
+// 수익 추가
+// ══════════════════════════════
+function openIncomeModal() {
+  document.getElementById('inc-month').value = getThisMonth();
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('modal-income').classList.add('open');
+}
+
+function saveIncome() {
+  const month = document.getElementById('inc-month').value;
+  if (!month) return alert('연월을 선택해주세요');
+  const record = {
+    id: Date.now(), month,
+    salary:    parseFloat(document.getElementById('inc-salary').value) || 0,
+    incentive: parseFloat(document.getElementById('inc-incentive').value) || 0,
+    extraVnd:  parseFloat(document.getElementById('inc-extra-vnd').value) || 0,
+    interest:  parseFloat(document.getElementById('inc-interest').value) || 0,
+    stock:     parseFloat(document.getElementById('inc-stock').value) || 0,
+    otherKrw:  parseFloat(document.getElementById('inc-other-krw').value) || 0,
+    coin:      parseFloat(document.getElementById('inc-coin').value) || 0,
+  };
+  const idx = state.incomes.findIndex(i => i.month === month);
+  if (idx >= 0) state.incomes[idx] = record;
+  else state.incomes.push(record);
+  save(); closeModal('modal-income'); render();
+}
+
+function deleteIncome(id) {
+  if (!confirm('삭제할까요?')) return;
+  state.incomes = state.incomes.filter(i => i.id !== id);
+  save(); render();
+}
+
+// ══════════════════════════════
+// 설정
+// ══════════════════════════════
+let currentSettingKey = '';
+const settingConfig = {
+  vnd:    { title:'VND → KRW 환율', label:'1만 VND = ?원', hint:'예) 52 (1만동 = 52원)', key:'vndRate' },
+  usd:    { title:'USD → KRW 환율', label:'1달러 = ?원', hint:'예) 1380', key:'usdRate' },
+  salary: { title:'월 급여', label:'금액 (VND)', hint:'베트남동으로 입력', key:'salary' },
+  living: { title:'월 생활비', label:'금액 (VND)', hint:'맥시멈 생활비를 베트남동으로 입력', key:'living' },
+  goal:   { title:'목표 자산', label:'금액 (원화)', hint:'예) 100000000 (1억원)', key:'goal' },
+};
+
+function openSettingModal(type) {
+  currentSettingKey = type;
+  const cfg = settingConfig[type];
+  document.getElementById('setting-modal-title').textContent = cfg.title;
+  document.getElementById('setting-modal-label').textContent = cfg.label;
+  document.getElementById('setting-modal-hint').textContent = cfg.hint;
+  document.getElementById('setting-modal-input').value = state.settings[cfg.key] || '';
+  document.getElementById('modal-setting').classList.add('open');
+}
+
+function saveSetting() {
+  const cfg = settingConfig[currentSettingKey];
+  const val = parseFloat(document.getElementById('setting-modal-input').value) || 0;
+  state.settings[cfg.key] = val;
+  save(); closeModal('modal-setting'); render();
+}
+
+// ══════════════════════════════
+// 모달 닫기
+// ══════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════
+// 초기화
+// ══════════════════════════════
+initDate();
+render();
+</script>
+</body>
+</html>
