@@ -868,26 +868,27 @@ body {
     <div class="page" id="page-settings">
 
       <div class="setting-group">
-        <div class="setting-group-title">💱 환율 설정</div>
-        <div class="setting-row" onclick="openSettingModal('vnd')">
+        <div class="setting-group-title">💱 환율 설정 (자동)</div>
+        <div class="setting-row">
           <div class="setting-row-left">
             <div class="setting-row-label">🇻🇳 VND → KRW</div>
-            <div class="setting-row-sub">1만 VND 기준</div>
+            <div class="setting-row-sub" id="set-vnd-sub">앱 열 때 자동 업데이트</div>
           </div>
           <div style="display:flex;align-items:center;gap:4px">
             <div class="setting-row-value" id="set-vnd-rate">-</div>
-            <div class="setting-row-arrow">›</div>
           </div>
         </div>
-        <div class="setting-row" onclick="openSettingModal('usd')">
+        <div class="setting-row">
           <div class="setting-row-left">
             <div class="setting-row-label">💵 USD → KRW</div>
-            <div class="setting-row-sub">1달러 기준</div>
+            <div class="setting-row-sub" id="set-usd-sub">앱 열 때 자동 업데이트</div>
           </div>
           <div style="display:flex;align-items:center;gap:4px">
             <div class="setting-row-value" id="set-usd-rate">-</div>
-            <div class="setting-row-arrow">›</div>
           </div>
+        </div>
+        <div style="padding:12px 18px;font-size:11px;color:var(--muted2)">
+          🔄 앱을 열 때마다 실시간 환율로 자동 업데이트돼요
         </div>
       </div>
 
@@ -992,11 +993,11 @@ body {
       </div>
       <div class="form-group">
         <label class="form-label">잔액</label>
-        <input class="form-input" id="a-cash-amount" type="number" placeholder="10000000" />
+        <input class="form-input" id="a-cash-amount" type="text" inputmode="numeric" placeholder="10,000,000" />
       </div>
       <div class="form-group">
         <label class="form-label">금리 (연 %, 없으면 0)</label>
-        <input class="form-input" id="a-cash-rate" type="number" placeholder="3.5" step="0.1" />
+        <input class="form-input" id="a-cash-rate" type="text" inputmode="decimal" placeholder="3.5" />
       </div>
     </div>
 
@@ -1009,11 +1010,11 @@ body {
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">보유 수량</label>
-          <input class="form-input" id="a-stock-qty" type="number" placeholder="10" />
+          <input class="form-input" id="a-stock-qty" type="text" inputmode="numeric" placeholder="10" />
         </div>
         <div class="form-group">
           <label class="form-label">현재가 (원)</label>
-          <input class="form-input" id="a-stock-price" type="number" placeholder="75000" />
+          <input class="form-input" id="a-stock-price" type="text" inputmode="numeric" placeholder="75,000" />
         </div>
       </div>
     </div>
@@ -1022,7 +1023,7 @@ body {
     <div id="form-coin" style="display:none">
       <div class="form-group">
         <label class="form-label">보유 USDT</label>
-        <input class="form-input" id="a-coin-amount" type="number" placeholder="1000" step="0.01" />
+        <input class="form-input" id="a-coin-amount" type="text" inputmode="decimal" placeholder="1,000" />
       </div>
       <div class="form-group">
         <label class="form-label">메모 (거래소 등)</label>
@@ -1043,11 +1044,11 @@ body {
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">취득가</label>
-          <input class="form-input" id="a-re-buy" type="number" placeholder="450000000" />
+          <input class="form-input" id="a-re-buy" type="text" inputmode="numeric" placeholder="450,000,000" />
         </div>
         <div class="form-group">
           <label class="form-label">현재 시가</label>
-          <input class="form-input" id="a-re-now" type="number" placeholder="530000000" />
+          <input class="form-input" id="a-re-now" type="text" inputmode="numeric" placeholder="530,000,000" />
         </div>
       </div>
     </div>
@@ -1072,38 +1073,38 @@ body {
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">급여 (VND)</label>
-        <input class="form-input" id="inc-salary" type="number" placeholder="0" />
+        <input class="form-input" id="inc-salary" type="text" inputmode="numeric" placeholder="0" />
       </div>
       <div class="form-group">
         <label class="form-label">인센티브 (VND)</label>
-        <input class="form-input" id="inc-incentive" type="number" placeholder="0" />
+        <input class="form-input" id="inc-incentive" type="text" inputmode="numeric" placeholder="0" />
       </div>
     </div>
     <div class="form-group">
       <label class="form-label">부가수입 (VND)</label>
-      <input class="form-input" id="inc-extra-vnd" type="number" placeholder="0" />
+      <input class="form-input" id="inc-extra-vnd" type="text" inputmode="numeric" placeholder="0" />
     </div>
 
     <div class="section-title" style="margin-top:4px">🇰🇷 원화 수익</div>
     <div class="form-row">
       <div class="form-group">
         <label class="form-label">이자 (KRW)</label>
-        <input class="form-input" id="inc-interest" type="number" placeholder="0" />
+        <input class="form-input" id="inc-interest" type="text" inputmode="numeric" placeholder="0" />
       </div>
       <div class="form-group">
         <label class="form-label">주식 배당/매각 (KRW)</label>
-        <input class="form-input" id="inc-stock" type="number" placeholder="0" />
+        <input class="form-input" id="inc-stock" type="text" inputmode="numeric" placeholder="0" />
       </div>
     </div>
     <div class="form-group">
       <label class="form-label">기타 (KRW)</label>
-      <input class="form-input" id="inc-other-krw" type="number" placeholder="0" />
+      <input class="form-input" id="inc-other-krw" type="text" inputmode="numeric" placeholder="0" />
     </div>
 
     <div class="section-title" style="margin-top:4px">💵 달러 수익</div>
     <div class="form-group">
       <label class="form-label">코인 수익 (USDT)</label>
-      <input class="form-input" id="inc-coin" type="number" placeholder="0" step="0.01" />
+      <input class="form-input" id="inc-coin" type="text" inputmode="decimal" placeholder="0" />
     </div>
 
     <button class="btn-primary" onclick="saveIncome()">저장하기</button>
@@ -1166,6 +1167,28 @@ function fmtKRW(n) {
 function fmtNum(n) { return Math.round(n).toLocaleString(); }
 function fmtVND(n) { if (!n) return '0동'; return Math.round(n).toLocaleString() + '동'; }
 function fmtUSD(n) { if (!n) return '$0'; return '$' + n.toLocaleString(); }
+
+// ── 천단위 쉼표 입력 유틸 ──
+function toComma(val) {
+  const n = val.replace(/[^0-9.]/g, '');
+  const parts = n.split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+function fromComma(val) {
+  return parseFloat(val.replace(/,/g, '')) || 0;
+}
+function bindComma(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const pos = el.selectionStart;
+    const before = el.value.length;
+    el.value = toComma(el.value);
+    const after = el.value.length;
+    el.setSelectionRange(pos + (after - before), pos + (after - before));
+  });
+}
 
 function toKRW(amount, currency) {
   const s = state.settings;
@@ -1408,8 +1431,11 @@ function renderIncome() {
 
 function renderSettings() {
   const s = state.settings;
+  const updatedAt = s.rateUpdatedAt ? s.rateUpdatedAt + ' 기준' : '업데이트 전';
   document.getElementById('set-vnd-rate').textContent = s.vndRate ? s.vndRate + '원' : '미설정';
   document.getElementById('set-usd-rate').textContent = s.usdRate ? s.usdRate.toLocaleString() + '원' : '미설정';
+  document.getElementById('set-vnd-sub').textContent = updatedAt;
+  document.getElementById('set-usd-sub').textContent = updatedAt;
   document.getElementById('set-salary').textContent = s.salary ? fmtVND(s.salary) : '미설정';
   document.getElementById('set-living').textContent = s.living ? fmtVND(s.living) : '미설정';
   document.getElementById('set-goal').textContent = s.goal ? fmtKRW(s.goal) : '미설정';
@@ -1427,6 +1453,8 @@ function openAssetModal() {
   ['a-cash-name','a-cash-amount','a-cash-rate','a-stock-name','a-stock-qty','a-stock-price','a-coin-amount','a-coin-memo','a-re-name','a-re-buy','a-re-now'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value = '';
   });
+  // 쉼표 자동 입력 바인딩
+  ['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(bindComma);
   document.getElementById('modal-asset').classList.add('open');
 }
 
@@ -1455,24 +1483,24 @@ function saveAsset() {
   let asset = null;
   if (currentAssetType === 'cash') {
     const name = document.getElementById('a-cash-name').value.trim();
-    const amount = parseFloat(document.getElementById('a-cash-amount').value) || 0;
-    const rate = parseFloat(document.getElementById('a-cash-rate').value) || 0;
+    const amount = fromComma(document.getElementById('a-cash-amount').value);
+    const rate = fromComma(document.getElementById('a-cash-rate').value);
     if (!name) return alert('이름을 입력해주세요');
     asset = { id, type:'cash', name, currency: cashCurrency, amount, rate };
   } else if (currentAssetType === 'stock') {
     const name = document.getElementById('a-stock-name').value.trim();
-    const qty = parseFloat(document.getElementById('a-stock-qty').value) || 0;
-    const price = parseFloat(document.getElementById('a-stock-price').value) || 0;
+    const qty = fromComma(document.getElementById('a-stock-qty').value);
+    const price = fromComma(document.getElementById('a-stock-price').value);
     if (!name) return alert('종목명을 입력해주세요');
     asset = { id, type:'stock', name, currency:'KRW', qty, price };
   } else if (currentAssetType === 'coin') {
-    const amount = parseFloat(document.getElementById('a-coin-amount').value) || 0;
+    const amount = fromComma(document.getElementById('a-coin-amount').value);
     const memo = document.getElementById('a-coin-memo').value.trim();
     asset = { id, type:'coin', name: memo || 'USDT', currency:'USD', amount };
   } else if (currentAssetType === 'realestate') {
     const name = document.getElementById('a-re-name').value.trim();
-    const buy = parseFloat(document.getElementById('a-re-buy').value) || 0;
-    const now = parseFloat(document.getElementById('a-re-now').value) || 0;
+    const buy = fromComma(document.getElementById('a-re-buy').value);
+    const now = fromComma(document.getElementById('a-re-now').value);
     if (!name) return alert('물건명을 입력해주세요');
     asset = { id, type:'realestate', name, currency: reCurrency, buy, now };
   }
@@ -1493,6 +1521,8 @@ function openIncomeModal() {
   ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id => {
     document.getElementById(id).value = '';
   });
+  // 쉼표 자동 입력 바인딩
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);
   document.getElementById('modal-income').classList.add('open');
 }
 
@@ -1501,17 +1531,31 @@ function saveIncome() {
   if (!month) return alert('연월을 선택해주세요');
   const record = {
     id: Date.now(), month,
-    salary:    parseFloat(document.getElementById('inc-salary').value) || 0,
-    incentive: parseFloat(document.getElementById('inc-incentive').value) || 0,
-    extraVnd:  parseFloat(document.getElementById('inc-extra-vnd').value) || 0,
-    interest:  parseFloat(document.getElementById('inc-interest').value) || 0,
-    stock:     parseFloat(document.getElementById('inc-stock').value) || 0,
-    otherKrw:  parseFloat(document.getElementById('inc-other-krw').value) || 0,
-    coin:      parseFloat(document.getElementById('inc-coin').value) || 0,
+    salary:    fromComma(document.getElementById('inc-salary').value),
+    incentive: fromComma(document.getElementById('inc-incentive').value),
+    extraVnd:  fromComma(document.getElementById('inc-extra-vnd').value),
+    interest:  fromComma(document.getElementById('inc-interest').value),
+    stock:     fromComma(document.getElementById('inc-stock').value),
+    otherKrw:  fromComma(document.getElementById('inc-other-krw').value),
+    coin:      fromComma(document.getElementById('inc-coin').value),
   };
+  // 같은 달이면 누적 (덮어쓰기 아님)
   const idx = state.incomes.findIndex(i => i.month === month);
-  if (idx >= 0) state.incomes[idx] = record;
-  else state.incomes.push(record);
+  if (idx >= 0) {
+    const existing = state.incomes[idx];
+    state.incomes[idx] = {
+      ...existing,
+      salary:    existing.salary    + record.salary,
+      incentive: existing.incentive + record.incentive,
+      extraVnd:  existing.extraVnd  + record.extraVnd,
+      interest:  existing.interest  + record.interest,
+      stock:     existing.stock     + record.stock,
+      otherKrw:  existing.otherKrw  + record.otherKrw,
+      coin:      existing.coin      + record.coin,
+    };
+  } else {
+    state.incomes.push(record);
+  }
   save(); closeModal('modal-income'); render();
 }
 
@@ -1559,10 +1603,47 @@ document.querySelectorAll('.modal-overlay').forEach(o => {
 });
 
 // ══════════════════════════════
+// 환율 자동 가져오기
+// ══════════════════════════════
+async function fetchExchangeRates() {
+  // 설정 화면에 로딩 표시
+  document.getElementById('set-vnd-rate').textContent = '업데이트중…';
+  document.getElementById('set-usd-rate').textContent = '업데이트중…';
+
+  try {
+    const res = await fetch('https://api.exchangerate-api.com/v4/latest/KRW');
+    const data = await res.json();
+
+    // KRW 기준으로 VND, USD 환율 계산
+    const vndPerKrw = data.rates['VND']; // 1 KRW = ?VND
+    const usdPerKrw = data.rates['USD']; // 1 KRW = ?USD
+
+    // 우리 앱 기준으로 변환
+    // vndRate: 1만VND = ?KRW
+    const vndRate = Math.round(10000 / vndPerKrw);
+    // usdRate: 1USD = ?KRW
+    const usdRate = Math.round(1 / usdPerKrw);
+
+    state.settings.vndRate = vndRate;
+    state.settings.usdRate = usdRate;
+    state.settings.rateUpdatedAt = new Date().toLocaleString('ko-KR', { month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    save();
+    render();
+
+    console.log(`환율 업데이트: 1만VND=${vndRate}원, 1USD=${usdRate}원`);
+  } catch(e) {
+    // 실패시 기존 저장값 유지
+    console.log('환율 자동 업데이트 실패, 기존값 사용:', e);
+    render();
+  }
+}
+
+// ══════════════════════════════
 // 초기화
 // ══════════════════════════════
 initDate();
 render();
+fetchExchangeRates(); // 앱 열 때마다 환율 자동 업데이트
 </script>
 </body>
 </html>
