@@ -1367,7 +1367,6 @@ function renderAssets() {
       if (a.rate) bottomTags += `<span class="asset-tag blue">연 ${a.rate}%</span>`;
     } else if (a.type === 'stock') {
       details = fmtNum(a.qty) + '주 × ' + fmtNum(a.price) + '원';
-      const earn = valKRW - (a.buyPrice ? a.qty * a.buyPrice : 0);
     } else if (a.type === 'coin') {
       details = '$' + a.amount.toLocaleString() + ' USDT';
     } else if (a.type === 'realestate') {
@@ -1378,6 +1377,7 @@ function renderAssets() {
         bottomTags += `<span class="asset-tag ${earn>=0?'green':'red'}">${earn>=0?'+':''}${fmtKRW(earn)} (${earnPct}%)</span>`;
       }
     }
+    const btnStyle = 'border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:var(--font);margin-top:6px;';
     return `<div class="asset-full-card" style="animation-delay:${idx*0.05}s">
       <div class="asset-full-top">
         <div>
@@ -1387,7 +1387,10 @@ function renderAssets() {
         <div>
           <div class="asset-full-amount">${fmtKRW(valKRW)}</div>
           <div class="asset-full-currency">원화 환산</div>
-          <button onclick="deleteAsset(${a.id})" style="background:rgba(247,79,106,0.1);border:none;color:var(--red);border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;margin-top:4px;font-family:var(--font)">삭제</button>
+          <div style="display:flex;gap:6px;justify-content:flex-end">
+            <button onclick="editAsset(${a.id})" style="${btnStyle}background:rgba(79,142,247,0.1);color:var(--blue)">수정</button>
+            <button onclick="deleteAsset(${a.id})" style="${btnStyle}background:rgba(247,79,106,0.1);color:var(--red)">삭제</button>
+          </div>
         </div>
       </div>
       ${bottomTags ? `<div class="asset-full-bottom">${bottomTags}</div>` : ''}
@@ -1416,14 +1419,16 @@ function renderIncome() {
     if (inc.stock) tags.push(`<span class="income-tag-item" style="background:rgba(168,85,247,0.1);color:var(--purple)">주식 ${fmtKRW(inc.stock)}</span>`);
     if (inc.coin) tags.push(`<span class="income-tag-item" style="background:rgba(247,192,79,0.1);color:var(--amber)">코인 $${inc.coin}</span>`);
     if (inc.otherKrw) tags.push(`<span class="income-tag-item" style="background:var(--surface2);color:var(--muted2)">기타 ${fmtKRW(inc.otherKrw)}</span>`);
+    const btnStyle = 'border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:var(--font);';
     return `<div class="income-record" style="animation-delay:${idx*0.05}s">
       <div class="income-record-top">
         <div class="income-record-month">${inc.month}</div>
         <div class="income-record-total">${fmtKRW(total)}</div>
       </div>
       <div class="income-tags">${tags.join('')}</div>
-      <div style="margin-top:8px">
-        <button onclick="deleteIncome(${inc.id})" style="background:rgba(247,79,106,0.1);border:none;color:var(--red);border-radius:6px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:var(--font)">삭제</button>
+      <div style="margin-top:8px;display:flex;gap:6px;">
+        <button onclick="editIncome(${inc.id})" style="${btnStyle}background:rgba(79,142,247,0.1);color:var(--blue)">수정</button>
+        <button onclick="deleteIncome(${inc.id})" style="${btnStyle}background:rgba(247,79,106,0.1);color:var(--red)">삭제</button>
       </div>
     </div>`;
   }).join('');
@@ -1449,11 +1454,11 @@ let cashCurrency = 'KRW';
 let reCurrency = 'KRW';
 
 function openAssetModal() {
+  editingAssetId = null;
   selectAssetType('cash');
   ['a-cash-name','a-cash-amount','a-cash-rate','a-stock-name','a-stock-qty','a-stock-price','a-coin-amount','a-coin-memo','a-re-name','a-re-buy','a-re-now'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value = '';
   });
-  // 쉼표 자동 입력 바인딩
   ['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(bindComma);
   document.getElementById('modal-asset').classList.add('open');
 }
@@ -1479,7 +1484,7 @@ function selectReCurrency(cur) {
 }
 
 function saveAsset() {
-  const id = Date.now();
+  const id = editingAssetId || Date.now();
   let asset = null;
   if (currentAssetType === 'cash') {
     const name = document.getElementById('a-cash-name').value.trim();
@@ -1504,7 +1509,17 @@ function saveAsset() {
     if (!name) return alert('물건명을 입력해주세요');
     asset = { id, type:'realestate', name, currency: reCurrency, buy, now };
   }
-  if (asset) { state.assets.push(asset); save(); closeModal('modal-asset'); render(); }
+  if (!asset) return;
+  if (editingAssetId) {
+    // 수정 모드: 기존 항목 교체
+    const idx = state.assets.findIndex(a => a.id === editingAssetId);
+    if (idx >= 0) state.assets[idx] = asset;
+  } else {
+    // 추가 모드
+    state.assets.push(asset);
+  }
+  editingAssetId = null;
+  save(); closeModal('modal-asset'); render();
 }
 
 function deleteAsset(id) {
@@ -1513,15 +1528,46 @@ function deleteAsset(id) {
   save(); render();
 }
 
+// 자산 수정
+let editingAssetId = null;
+function editAsset(id) {
+  const a = state.assets.find(a => a.id === id);
+  if (!a) return;
+  editingAssetId = id;
+  selectAssetType(a.type);
+  // 쉼표 바인딩
+  ['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(bindComma);
+
+  if (a.type === 'cash') {
+    document.getElementById('a-cash-name').value = a.name;
+    document.getElementById('a-cash-amount').value = toComma(String(a.amount));
+    document.getElementById('a-cash-rate').value = a.rate || '';
+    selectCashCurrency(a.currency);
+  } else if (a.type === 'stock') {
+    document.getElementById('a-stock-name').value = a.name;
+    document.getElementById('a-stock-qty').value = toComma(String(a.qty));
+    document.getElementById('a-stock-price').value = toComma(String(a.price));
+  } else if (a.type === 'coin') {
+    document.getElementById('a-coin-amount').value = toComma(String(a.amount));
+    document.getElementById('a-coin-memo').value = a.name !== 'USDT' ? a.name : '';
+  } else if (a.type === 'realestate') {
+    document.getElementById('a-re-name').value = a.name;
+    document.getElementById('a-re-buy').value = toComma(String(a.buy));
+    document.getElementById('a-re-now').value = toComma(String(a.now));
+    selectReCurrency(a.currency);
+  }
+  document.getElementById('modal-asset').classList.add('open');
+}
+
 // ══════════════════════════════
 // 수익 추가
 // ══════════════════════════════
 function openIncomeModal() {
+  editingIncomeId = null;
   document.getElementById('inc-month').value = getThisMonth();
   ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  // 쉼표 자동 입력 바인딩
   ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);
   document.getElementById('modal-income').classList.add('open');
 }
@@ -1530,7 +1576,7 @@ function saveIncome() {
   const month = document.getElementById('inc-month').value;
   if (!month) return alert('연월을 선택해주세요');
   const record = {
-    id: Date.now(), month,
+    id: editingIncomeId || Date.now(), month,
     salary:    fromComma(document.getElementById('inc-salary').value),
     incentive: fromComma(document.getElementById('inc-incentive').value),
     extraVnd:  fromComma(document.getElementById('inc-extra-vnd').value),
@@ -1539,23 +1585,30 @@ function saveIncome() {
     otherKrw:  fromComma(document.getElementById('inc-other-krw').value),
     coin:      fromComma(document.getElementById('inc-coin').value),
   };
-  // 같은 달이면 누적 (덮어쓰기 아님)
-  const idx = state.incomes.findIndex(i => i.month === month);
-  if (idx >= 0) {
-    const existing = state.incomes[idx];
-    state.incomes[idx] = {
-      ...existing,
-      salary:    existing.salary    + record.salary,
-      incentive: existing.incentive + record.incentive,
-      extraVnd:  existing.extraVnd  + record.extraVnd,
-      interest:  existing.interest  + record.interest,
-      stock:     existing.stock     + record.stock,
-      otherKrw:  existing.otherKrw  + record.otherKrw,
-      coin:      existing.coin      + record.coin,
-    };
+  if (editingIncomeId) {
+    // 수정 모드: 기존 항목 교체
+    const idx = state.incomes.findIndex(i => i.id === editingIncomeId);
+    if (idx >= 0) state.incomes[idx] = record;
   } else {
-    state.incomes.push(record);
+    // 추가 모드: 같은 달이면 누적
+    const idx = state.incomes.findIndex(i => i.month === month);
+    if (idx >= 0) {
+      const existing = state.incomes[idx];
+      state.incomes[idx] = {
+        ...existing,
+        salary:    existing.salary    + record.salary,
+        incentive: existing.incentive + record.incentive,
+        extraVnd:  existing.extraVnd  + record.extraVnd,
+        interest:  existing.interest  + record.interest,
+        stock:     existing.stock     + record.stock,
+        otherKrw:  existing.otherKrw  + record.otherKrw,
+        coin:      existing.coin      + record.coin,
+      };
+    } else {
+      state.incomes.push(record);
+    }
   }
+  editingIncomeId = null;
   save(); closeModal('modal-income'); render();
 }
 
@@ -1563,6 +1616,24 @@ function deleteIncome(id) {
   if (!confirm('삭제할까요?')) return;
   state.incomes = state.incomes.filter(i => i.id !== id);
   save(); render();
+}
+
+// 수익 수정
+let editingIncomeId = null;
+function editIncome(id) {
+  const inc = state.incomes.find(i => i.id === id);
+  if (!inc) return;
+  editingIncomeId = id;
+  document.getElementById('inc-month').value = inc.month;
+  document.getElementById('inc-salary').value = inc.salary ? toComma(String(inc.salary)) : '';
+  document.getElementById('inc-incentive').value = inc.incentive ? toComma(String(inc.incentive)) : '';
+  document.getElementById('inc-extra-vnd').value = inc.extraVnd ? toComma(String(inc.extraVnd)) : '';
+  document.getElementById('inc-interest').value = inc.interest ? toComma(String(inc.interest)) : '';
+  document.getElementById('inc-stock').value = inc.stock ? toComma(String(inc.stock)) : '';
+  document.getElementById('inc-other-krw').value = inc.otherKrw ? toComma(String(inc.otherKrw)) : '';
+  document.getElementById('inc-coin').value = inc.coin ? String(inc.coin) : '';
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);
+  document.getElementById('modal-income').classList.add('open');
 }
 
 // ══════════════════════════════
