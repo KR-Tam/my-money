@@ -16,7 +16,7 @@
   --red:#F74F6A; --purple:#A855F7;
   --text:#EEF2FF; --muted:#4B5A73; --muted2:#7C8FA8;
   --font:'Noto Sans KR',sans-serif; --mono:'JetBrains Mono',monospace;
-  --display:'Bebas Neue',cursive; --radius:20px; --nav-h:72px;
+  --display:'Bebas Neue',cursive; --radius:20px; --nav-h:68px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;overflow:hidden;}
@@ -25,138 +25,137 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
 .bg-glow-1{top:-180px;left:-80px;width:420px;height:420px;background:radial-gradient(circle,rgba(79,142,247,0.10) 0%,transparent 70%);}
 .bg-glow-2{bottom:100px;right:-100px;width:350px;height:350px;background:radial-gradient(circle,rgba(15,224,160,0.07) 0%,transparent 70%);}
 .app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column;}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:52px 22px 14px;flex-shrink:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:52px 22px 12px;flex-shrink:0;}
 .topbar-logo{font-family:var(--display);font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,#4F8EF7,#0FE0A0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
 .topbar-date{font-family:var(--mono);font-size:11px;color:var(--muted2);}
 .pages{flex:1;overflow:hidden;position:relative;}
-.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 18px calc(var(--nav-h) + 24px);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity 0.25s ease,transform 0.25s ease;-webkit-overflow-scrolling:touch;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 18px calc(var(--nav-h) + 24px);opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity 0.25s ease,transform 0.25s ease;-webkit-overflow-scrolling:touch;}
 .page.active{opacity:1;pointer-events:all;transform:translateY(0);}
-.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav-h);background:rgba(15,22,35,0.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom);z-index:100;}
-.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:6px 8px;border-radius:12px;transition:all 0.2s;font-family:var(--font);}
-.nav-icon{font-size:20px;line-height:1;transition:transform 0.2s;}
-.nav-label{font-size:9px;font-weight:500;color:var(--muted);transition:color 0.2s;}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav-h);background:rgba(15,22,35,0.95);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom);z-index:100;}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:6px 12px;border-radius:12px;transition:all 0.2s;font-family:var(--font);}
+.nav-icon{font-size:22px;line-height:1;transition:transform 0.2s;}
+.nav-label{font-size:9px;font-weight:600;color:var(--muted);transition:color 0.2s;letter-spacing:0.3px;}
 .nav-btn.active .nav-label{color:var(--blue);}
 .nav-btn.active .nav-icon{transform:scale(1.15);}
 .nav-btn:active{transform:scale(0.93);}
+
+/* ── 공통 ── */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;}
-.section-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;margin-top:18px;}
-.hero{background:linear-gradient(145deg,#0F1E35 0%,#0F1623 100%);border:1px solid var(--border2);border-radius:var(--radius);padding:22px 20px;margin-bottom:12px;position:relative;overflow:hidden;animation:fadeUp 0.4s ease both;}
+.section-title{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;margin-top:20px;}
+.empty-state{text-align:center;padding:40px 0;color:var(--muted);}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+.empty-text{font-size:14px;margin-bottom:4px;}
+.empty-sub{font-size:12px;}
+
+/* ── 히어로 ── */
+.hero{background:linear-gradient(145deg,#0F1E35 0%,#0F1623 100%);border:1px solid var(--border2);border-radius:var(--radius);padding:24px 22px;margin-bottom:12px;position:relative;overflow:hidden;animation:fadeUp 0.4s ease both;}
 .hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(79,142,247,0.15) 0%,transparent 70%);}
-.hero-label{font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
-.hero-amount{font-family:var(--display);font-size:48px;letter-spacing:1px;line-height:1;color:var(--text);margin-bottom:4px;}
-.hero-unit{font-family:var(--mono);font-size:14px;color:var(--muted2);margin-left:2px;}
-.hero-change{display:inline-flex;align-items:center;gap:5px;margin-top:12px;font-family:var(--mono);font-size:12px;padding:4px 12px;border-radius:20px;font-weight:600;}
+.hero-label{font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.hero-amount{font-family:var(--display);font-size:38px;letter-spacing:1px;line-height:1;color:var(--text);}
+.hero-unit{font-family:var(--mono);font-size:15px;color:var(--muted2);margin-left:3px;}
+.hero-change{display:inline-flex;align-items:center;gap:5px;margin-top:14px;font-family:var(--mono);font-size:12px;padding:5px 13px;border-radius:20px;font-weight:600;}
 .hero-change.up{color:var(--green);background:rgba(15,224,160,0.1);border:1px solid rgba(15,224,160,0.2);}
 .hero-change.down{color:var(--red);background:rgba(247,79,106,0.1);border:1px solid rgba(247,79,106,0.2);}
 .hero-change.flat{color:var(--muted2);background:var(--surface2);border:1px solid var(--border);}
-.goal-card{animation:fadeUp 0.4s ease 0.05s both;}
-.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+
+/* ── 목표 ── */
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
 .goal-title{font-size:12px;font-weight:700;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;}
-.goal-pct{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--amber);}
-.goal-bar-bg{height:8px;background:var(--surface2);border-radius:8px;overflow:hidden;margin-bottom:8px;}
+.goal-pct{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--amber);}
+.goal-bar-bg{height:8px;background:var(--surface2);border-radius:8px;overflow:hidden;margin-bottom:10px;}
 .goal-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:8px;transition:width 1s cubic-bezier(0.34,1.56,0.64,1);}
 .goal-desc{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted2);}
-.currency-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;animation:fadeUp 0.4s ease 0.1s both;}
-.currency-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center;}
-.currency-flag{font-size:20px;margin-bottom:5px;}
-.currency-label{font-size:10px;color:var(--muted2);margin-bottom:5px;font-weight:500;}
-.currency-amount{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text);word-break:break-all;}
-.summary-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;animation:fadeUp 0.4s ease 0.15s both;}
+
+/* ── 계좌 카드 ── */
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.account-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 14px;cursor:pointer;transition:all 0.2s;animation:fadeUp 0.4s ease both;}
+.account-card:active{transform:scale(0.97);}
+.account-flag{font-size:24px;margin-bottom:8px;}
+.account-label{font-size:11px;color:var(--muted2);font-weight:600;margin-bottom:6px;}
+.account-balance{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.account-krw{font-family:var(--mono);font-size:11px;color:var(--muted2);}
+
+/* ── 요약 3칸 ── */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;}
 .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center;}
-.summary-label{font-size:10px;color:var(--muted2);margin-bottom:6px;font-weight:600;}
-.income-compare{animation:fadeUp 0.4s ease 0.2s both;}
-.compare-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
-.compare-title{font-size:12px;font-weight:700;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;}
-.compare-diff{font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 10px;border-radius:10px;}
-.compare-diff.up{color:var(--green);background:rgba(15,224,160,0.1);}
-.compare-diff.down{color:var(--red);background:rgba(247,79,106,0.1);}
-.compare-diff.flat{color:var(--muted2);background:var(--surface2);}
-.income-bars{display:flex;gap:16px;align-items:flex-end;height:70px;margin-bottom:10px;}
-.bar-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
-.bar-wrap{width:100%;display:flex;align-items:flex-end;justify-content:center;flex:1;}
-.bar{width:36px;border-radius:6px 6px 0 0;transition:height 0.8s cubic-bezier(0.34,1.56,0.64,1);min-height:4px;}
-.bar.last{background:var(--surface2);}
-.bar.this{background:linear-gradient(180deg,var(--blue),var(--purple));}
-.bar-label{font-size:10px;color:var(--muted2);font-family:var(--mono);}
-.bar-value{font-size:11px;font-family:var(--mono);font-weight:700;color:var(--text);}
-.asset-mini-list{display:flex;flex-direction:column;gap:8px;animation:fadeUp 0.4s ease 0.25s both;}
-.asset-mini-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;}
-.asset-mini-left{display:flex;align-items:center;gap:11px;}
-.asset-mini-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
-.asset-mini-name{font-size:13px;font-weight:600;margin-bottom:2px;}
-.asset-mini-sub{font-size:11px;color:var(--muted2);}
-.asset-mini-amount{font-family:var(--mono);font-size:13px;font-weight:700;text-align:right;}
-.asset-mini-currency{font-size:10px;color:var(--muted2);font-family:var(--mono);margin-top:2px;text-align:right;}
-.add-btn-row{display:flex;justify-content:flex-end;margin-bottom:12px;}
-.btn-add{display:flex;align-items:center;gap:6px;border:none;border-radius:20px;color:white;font-size:13px;font-weight:700;font-family:var(--font);padding:9px 18px;cursor:pointer;transition:opacity 0.2s;}
-.btn-add:active{opacity:0.8;}
-.btn-add.blue{background:var(--blue);}
-.btn-add.green{background:var(--green);color:#000;}
-.btn-add.red{background:var(--red);}
-.btn-add.amber{background:var(--amber);color:#000;}
-.tab-bar{display:flex;gap:5px;background:var(--surface);padding:4px;border-radius:14px;margin-bottom:12px;}
-.tab{flex:1;padding:8px 4px;border:none;background:none;border-radius:10px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:var(--font);}
-.tab.active{background:var(--blue);color:white;}
-.asset-full-list{display:flex;flex-direction:column;gap:10px;}
-.asset-full-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px 16px;animation:fadeUp 0.3s ease both;}
-.asset-full-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
-.asset-full-name{font-size:14px;font-weight:700;margin-bottom:3px;}
-.asset-full-type{font-size:10px;color:var(--muted2);background:var(--surface2);padding:2px 8px;border-radius:8px;display:inline-block;}
-.asset-full-amount{font-family:var(--mono);font-size:17px;font-weight:700;text-align:right;}
-.asset-full-currency{font-size:10px;color:var(--muted2);text-align:right;margin-top:2px;}
-.asset-full-bottom{display:flex;gap:6px;flex-wrap:wrap;}
-.asset-tag{font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:8px;background:var(--surface2);color:var(--muted2);}
-.asset-tag.green{color:var(--green);background:rgba(15,224,160,0.08);}
-.asset-tag.red{color:var(--red);background:rgba(247,79,106,0.08);}
-.asset-tag.blue{color:var(--blue);background:rgba(79,142,247,0.08);}
-.action-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px;}
-.btn-sm{border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:var(--font);}
+.summary-label{font-size:10px;color:var(--muted2);margin-bottom:6px;font-weight:600;letter-spacing:0.5px;}
+.summary-val{font-family:var(--mono);font-size:13px;font-weight:700;}
+
+/* ── 자산 카드 ── */
+.asset-list{display:flex;flex-direction:column;gap:10px;}
+.asset-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px 16px;animation:fadeUp 0.3s ease both;}
+.asset-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.asset-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+.asset-detail{font-size:11px;color:var(--muted2);background:var(--surface2);padding:2px 8px;border-radius:8px;display:inline-block;}
+.asset-amount{font-family:var(--mono);font-size:17px;font-weight:700;text-align:right;}
+.asset-sub{font-size:10px;color:var(--muted2);text-align:right;margin-top:2px;}
+.asset-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.tag{font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:8px;background:var(--surface2);color:var(--muted2);}
+.tag.green{color:var(--green);background:rgba(15,224,160,0.08);}
+.tag.red{color:var(--red);background:rgba(247,79,106,0.08);}
+.tag.blue{color:var(--blue);background:rgba(79,142,247,0.08);}
+.tag.amber{color:var(--amber);background:rgba(247,192,79,0.08);}
+.action-row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;}
+.btn-sm{border:none;border-radius:6px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:var(--font);font-weight:600;}
 .btn-sm.edit{background:rgba(79,142,247,0.1);color:var(--blue);}
 .btn-sm.del{background:rgba(247,79,106,0.1);color:var(--red);}
-.income-tabs{display:flex;gap:5px;background:var(--surface);padding:4px;border-radius:14px;margin-bottom:12px;}
-.income-tab{flex:1;padding:8px 4px;border:none;background:none;border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:var(--font);}
-.income-tab.active.inc{background:var(--green);color:#000;}
-.income-tab.active.exp{background:var(--red);color:white;}
-.income-tab.active.trend{background:var(--blue);color:white;}
+
+/* ── 수익지출 탭 ── */
+.sub-tabs{display:flex;gap:5px;background:var(--surface);padding:4px;border-radius:14px;margin-bottom:12px;}
+.sub-tab{flex:1;padding:9px 4px;border:none;background:none;border-radius:10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all 0.2s;font-family:var(--font);}
+.sub-tab.active.inc{background:var(--green);color:#000;}
+.sub-tab.active.exp{background:var(--red);color:white;}
+.sub-tab.active.trend{background:var(--blue);color:white;}
+
+/* ── 수익지출 요약 ── */
+.ie-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.ie-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.ie-label{font-size:11px;color:var(--muted2);margin-bottom:6px;font-weight:600;}
+.ie-val{font-family:var(--mono);font-size:18px;font-weight:700;}
+
+/* ── 레코드 ── */
 .record-list{display:flex;flex-direction:column;gap:10px;}
 .record-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px 16px;animation:fadeUp 0.3s ease both;}
 .record-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
 .record-month{font-size:13px;font-weight:700;font-family:var(--mono);}
+.record-total{font-family:var(--mono);font-size:16px;font-weight:700;}
 .record-tags{display:flex;gap:6px;flex-wrap:wrap;}
 .record-tag{font-size:11px;font-family:var(--mono);padding:3px 9px;border-radius:8px;}
+
+/* ── 추이표 ── */
 .trend-wrap{overflow-x:auto;}
-.trend-table{width:100%;border-collapse:collapse;min-width:300px;}
+.trend-table{width:100%;border-collapse:collapse;min-width:280px;}
 .trend-table th{font-size:10px;font-weight:700;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;padding:8px 8px;text-align:right;border-bottom:1px solid var(--border2);}
 .trend-table th:first-child{text-align:left;}
 .trend-table td{font-family:var(--mono);font-size:12px;padding:10px 8px;text-align:right;border-bottom:1px solid var(--border);vertical-align:middle;}
-.trend-table td:first-child{text-align:left;font-size:12px;font-weight:700;color:var(--muted2);}
+.trend-table td:first-child{text-align:left;font-weight:700;color:var(--muted2);}
 .trend-table .total-row td{border-top:1px solid var(--border2);font-weight:700;color:var(--text);border-bottom:none;}
 .mini-bar-wrap{display:flex;align-items:center;gap:5px;justify-content:flex-end;}
-.mini-bar-bg{width:40px;height:5px;background:var(--surface2);border-radius:4px;overflow:hidden;}
+.mini-bar-bg{width:36px;height:5px;background:var(--surface2);border-radius:4px;overflow:hidden;}
 .mini-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--green));}
 .net-pos{color:var(--green);}
 .net-neg{color:var(--red);}
-.transfer-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:15px 16px;animation:fadeUp 0.3s ease both;}
-.transfer-row{display:flex;justify-content:space-between;align-items:flex-start;}
-.transfer-names{font-size:13px;font-weight:600;margin-bottom:4px;}
-.transfer-date{font-size:11px;color:var(--muted2);font-family:var(--mono);}
-.transfer-memo{font-size:12px;color:var(--muted2);margin-top:4px;}
-.transfer-amounts{text-align:right;}
-.transfer-from{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red);}
-.transfer-to{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green);margin-top:2px;}
+
+/* ── 설정 ── */
 .setting-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;animation:fadeUp 0.3s ease both;}
 .setting-group-title{font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:1.5px;text-transform:uppercase;padding:14px 18px 10px;border-bottom:1px solid var(--border);}
 .setting-row{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
 .setting-row:last-child{border-bottom:none;}
 .setting-row:active{background:var(--surface2);}
-.setting-row-label{font-size:14px;font-weight:500;margin-bottom:2px;}
-.setting-row-sub{font-size:11px;color:var(--muted2);}
-.setting-row-value{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--blue);}
-.empty-state{text-align:center;padding:40px 0;color:var(--muted);}
-.empty-icon{font-size:36px;margin-bottom:10px;}
-.empty-text{font-size:14px;margin-bottom:4px;}
-.empty-sub{font-size:12px;}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.setting-label{font-size:14px;font-weight:500;margin-bottom:2px;}
+.setting-sub{font-size:11px;color:var(--muted2);}
+.setting-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--blue);}
+
+/* ── 버튼 ── */
+.add-btn-row{display:flex;justify-content:flex-end;margin-bottom:12px;}
+.btn-add{display:flex;align-items:center;gap:6px;border:none;border-radius:20px;font-size:13px;font-weight:700;font-family:var(--font);padding:9px 18px;cursor:pointer;transition:opacity 0.2s;color:white;}
+.btn-add:active{opacity:0.8;}
+.btn-add.blue{background:var(--blue);}
+.btn-add.green{background:var(--green);color:#000;}
+.btn-add.red{background:var(--red);}
+
+/* ── 모달 ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:200;display:none;align-items:flex-end;justify-content:center;}
 .modal-overlay.open{display:flex;}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:28px 28px 0 0;padding:20px 20px max(20px,env(safe-area-inset-bottom));width:100%;max-width:430px;animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);max-height:90vh;overflow-y:auto;}
 .modal-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 18px;}
@@ -167,19 +166,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
 .form-input:focus,.form-select:focus{border-color:var(--blue);}
 .form-row{display:flex;gap:10px;}
 .form-row .form-group{flex:1;}
-.type-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
-.type-sel-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-family:var(--font);}
-.type-sel-btn.active{border-color:var(--blue);background:rgba(79,142,247,0.12);}
-.type-sel-icon{font-size:18px;}
-.type-sel-label{font-size:10px;color:var(--muted2);font-weight:600;}
-.type-sel-btn.active .type-sel-label{color:var(--blue);}
-.currency-selector{display:flex;gap:8px;margin-bottom:14px;}
-.currency-sel-btn{flex:1;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-family:var(--font);font-size:13px;font-weight:600;color:var(--muted2);text-align:center;}
-.currency-sel-btn.active{border-color:var(--green);background:rgba(15,224,160,0.1);color:var(--green);}
+.cur-selector{display:flex;gap:8px;margin-bottom:14px;}
+.cur-btn{flex:1;padding:11px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;font-family:var(--font);font-size:13px;font-weight:600;color:var(--muted2);text-align:center;}
+.cur-btn.active{border-color:var(--green);background:rgba(15,224,160,0.1);color:var(--green);}
 .btn-primary{width:100%;padding:15px;background:var(--blue);border:none;border-radius:14px;color:white;font-size:16px;font-weight:700;font-family:var(--font);cursor:pointer;margin-top:8px;transition:opacity 0.2s;}
 .btn-primary:active{opacity:0.8;}
 .btn-cancel{width:100%;padding:12px;background:none;border:none;color:var(--muted2);font-size:14px;font-family:var(--font);cursor:pointer;margin-top:4px;}
-.divider{height:1px;background:var(--border);margin:14px 0;}
+.info-box{background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:12px;padding:12px 14px;font-size:12px;color:var(--muted2);margin-bottom:14px;line-height:1.6;}
+
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
 @keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
 </style>
@@ -194,108 +188,140 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
   </div>
   <div class="pages">
 
-    <!-- 대시보드 -->
+    <!-- ① 대시보드 -->
     <div class="page active" id="page-dash">
       <div class="hero">
         <div class="hero-label">총 자산 (원화 기준)</div>
         <div class="hero-amount" id="hero-total">0<span class="hero-unit">원</span></div>
-        <div class="hero-change flat" id="hero-change">수익을 입력해보세요</div>
+        <div class="hero-change flat" id="hero-change">자산을 입력해보세요</div>
       </div>
-      <div class="card goal-card">
+      <div class="card" style="animation:fadeUp 0.4s ease 0.05s both">
         <div class="goal-header"><div class="goal-title">🎯 목표 달성률</div><div class="goal-pct" id="goal-pct">0%</div></div>
         <div class="goal-bar-bg"><div class="goal-bar-fill" id="goal-bar" style="width:0%"></div></div>
-        <div class="goal-desc"><span>0원</span><span>목표까지 <span id="goal-remain-amt" style="color:var(--amber);font-weight:700">-</span> 남음</span><span id="goal-target">목표: -</span></div>
+        <div class="goal-desc"><span>0원</span><span>목표까지 <span id="goal-remain" style="color:var(--amber);font-weight:700">-</span> 남음</span><span id="goal-target">목표: -</span></div>
       </div>
-      <div class="section-title">통화별 자산</div>
-      <div class="currency-grid">
-        <div class="currency-card"><div class="currency-flag">🇰🇷</div><div class="currency-label">원화</div><div class="currency-amount" id="cur-krw">-</div></div>
-        <div class="currency-card"><div class="currency-flag">🇻🇳</div><div class="currency-label">베트남동</div><div class="currency-amount" id="cur-vnd">-</div></div>
-        <div class="currency-card"><div class="currency-flag">💵</div><div class="currency-label">달러</div><div class="currency-amount" id="cur-usd">-</div></div>
-      </div>
-      <div class="section-title">이번달 요약</div>
-      <div class="summary-row">
-        <div class="summary-card"><div class="summary-label">💚 수익</div><div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--green)" id="dash-inc">0원</div></div>
-        <div class="summary-card"><div class="summary-label">❤️ 지출</div><div style="font-family:var(--mono);font-size:13px;font-weight:700;color:var(--red)" id="dash-exp">0원</div></div>
-        <div class="summary-card"><div class="summary-label">✨ 순수익</div><div style="font-family:var(--mono);font-size:13px;font-weight:700" id="dash-net">0원</div></div>
-      </div>
-      <div class="card income-compare">
-        <div class="compare-header"><div class="compare-title">수익 이번달 vs 지난달</div><div class="compare-diff flat" id="compare-badge">-</div></div>
-        <div class="income-bars">
-          <div class="bar-group"><div class="bar-value" id="bar-last-val">0원</div><div class="bar-wrap"><div class="bar last" id="bar-last" style="height:4px"></div></div><div class="bar-label">지난달</div></div>
-          <div class="bar-group"><div class="bar-value" id="bar-this-val">0원</div><div class="bar-wrap"><div class="bar this" id="bar-this" style="height:4px"></div></div><div class="bar-label">이번달</div></div>
+      <div class="section-title">계좌 잔액</div>
+      <div class="account-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="account-card" style="animation-delay:0.1s" onclick="switchPage('assets')">
+          <div class="account-flag">🇰🇷</div>
+          <div class="account-label">한국 계좌</div>
+          <div class="account-balance" id="acc-krw-bal">0원</div>
+          <div class="account-krw">원화</div>
+        </div>
+        <div class="account-card" style="animation-delay:0.15s" onclick="switchPage('assets')">
+          <div class="account-flag">🇻🇳</div>
+          <div class="account-label">베트남 계좌</div>
+          <div class="account-balance" id="acc-vnd-bal">0동</div>
+          <div class="account-krw" id="acc-vnd-krw">≈ 0원</div>
+        </div>
+        <div class="account-card" style="animation-delay:0.2s" onclick="switchPage('assets')">
+          <div class="account-flag">🪙</div>
+          <div class="account-label">USDT</div>
+          <div class="account-balance" id="acc-usdt-bal">$0</div>
+          <div class="account-krw" id="acc-usdt-krw">≈ 0원</div>
         </div>
       </div>
-      <div class="section-title">보유 자산</div>
-      <div class="asset-mini-list" id="dash-asset-list"></div>
+      <div class="section-title">이번달 요약</div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="summary-label">💚 수익</div><div class="summary-val" style="color:var(--green)" id="dash-inc">0원</div></div>
+        <div class="summary-card"><div class="summary-label">❤️ 지출</div><div class="summary-val" style="color:var(--red)" id="dash-exp">0원</div></div>
+        <div class="summary-card"><div class="summary-label">✨ 순수익</div><div class="summary-val" id="dash-net">0원</div></div>
+      </div>
+      <div class="section-title">투자 자산</div>
+      <div class="asset-list" id="dash-invest-list"></div>
     </div>
 
-    <!-- 자산 -->
+    <!-- ② 자산 -->
     <div class="page" id="page-assets">
-      <div class="add-btn-row"><button class="btn-add blue" onclick="openAssetModal()">＋ 자산 추가</button></div>
-      <div class="tab-bar">
-        <button class="tab active" onclick="filterAssets('all',this)">전체</button>
-        <button class="tab" onclick="filterAssets('cash',this)">현금</button>
-        <button class="tab" onclick="filterAssets('stock',this)">주식</button>
-        <button class="tab" onclick="filterAssets('coin',this)">코인</button>
-        <button class="tab" onclick="filterAssets('realestate',this)">부동산</button>
+      <!-- 계좌 섹션 -->
+      <div class="section-title" style="margin-top:8px">💳 계좌</div>
+      <div class="card" id="krw-account-card">
+        <div class="asset-top">
+          <div><div class="asset-name">🇰🇷 한국 계좌</div><div class="asset-detail">원화</div></div>
+          <div><div class="asset-amount" id="krw-bal-display">0원</div><div class="asset-sub">잔액</div></div>
+        </div>
+        <div class="action-row"><button class="btn-sm edit" onclick="openAccountModal('KRW')">잔액 수정</button></div>
       </div>
-      <div class="asset-full-list" id="asset-full-list"></div>
+      <div class="card" id="vnd-account-card">
+        <div class="asset-top">
+          <div><div class="asset-name">🇻🇳 베트남 계좌</div><div class="asset-detail">베트남동</div></div>
+          <div><div class="asset-amount" id="vnd-bal-display">0동</div><div class="asset-sub" id="vnd-bal-krw">≈ 0원</div></div>
+        </div>
+        <div class="action-row"><button class="btn-sm edit" onclick="openAccountModal('VND')">잔액 수정</button></div>
+      </div>
+
+      <!-- 투자 자산 섹션 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;margin-bottom:10px;">
+        <div class="section-title" style="margin:0">📈 투자 자산</div>
+        <button class="btn-add blue" style="padding:7px 14px;font-size:12px" onclick="openInvestModal()">＋ 추가</button>
+      </div>
+      <div class="asset-list" id="invest-list"></div>
     </div>
 
-    <!-- 수익·지출 -->
+    <!-- ③ 수익·지출 -->
     <div class="page" id="page-income">
-      <div class="income-tabs">
-        <button class="income-tab active inc" onclick="switchIncomeTab('inc',this)">💚 수익</button>
-        <button class="income-tab exp" onclick="switchIncomeTab('exp',this)">❤️ 지출</button>
-        <button class="income-tab trend" onclick="switchIncomeTab('trend',this)">📊 추이</button>
+      <div class="sub-tabs">
+        <button class="sub-tab active inc" onclick="switchSubTab('inc',this)">💚 수익</button>
+        <button class="sub-tab exp" onclick="switchSubTab('exp',this)">❤️ 지출</button>
+        <button class="sub-tab trend" onclick="switchSubTab('trend',this)">📊 추이</button>
       </div>
+      <!-- 수익 -->
       <div id="inc-section">
         <div class="add-btn-row"><button class="btn-add green" onclick="openIncomeModal()">＋ 수익 추가</button></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-          <div class="card" style="padding:14px"><div style="font-size:11px;color:var(--muted2);margin-bottom:6px">이번달 수익</div><div style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--green)" id="inc-this-total">0원</div></div>
-          <div class="card" style="padding:14px"><div style="font-size:11px;color:var(--muted2);margin-bottom:6px">지난달 수익</div><div style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--blue)" id="inc-last-total">0원</div></div>
+        <div class="ie-summary">
+          <div class="ie-card"><div class="ie-label">이번달 수익</div><div class="ie-val" style="color:var(--green)" id="inc-this">0원</div></div>
+          <div class="ie-card"><div class="ie-label">지난달 수익</div><div class="ie-val" style="color:var(--blue)" id="inc-last">0원</div></div>
         </div>
         <div class="record-list" id="income-list"></div>
       </div>
+      <!-- 지출 -->
       <div id="exp-section" style="display:none">
         <div class="add-btn-row"><button class="btn-add red" onclick="openExpenseModal()">＋ 지출 추가</button></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-          <div class="card" style="padding:14px"><div style="font-size:11px;color:var(--muted2);margin-bottom:6px">이번달 지출</div><div style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--red)" id="exp-this-total">0원</div></div>
-          <div class="card" style="padding:14px"><div style="font-size:11px;color:var(--muted2);margin-bottom:6px">지난달 지출</div><div style="font-family:var(--mono);font-size:17px;font-weight:700;color:var(--muted2)" id="exp-last-total">0원</div></div>
+        <div class="ie-summary">
+          <div class="ie-card"><div class="ie-label">이번달 지출</div><div class="ie-val" style="color:var(--red)" id="exp-this">0원</div></div>
+          <div class="ie-card"><div class="ie-label">지난달 지출</div><div class="ie-val" style="color:var(--muted2)" id="exp-last">0원</div></div>
         </div>
         <div class="record-list" id="expense-list"></div>
       </div>
+      <!-- 추이 -->
       <div id="trend-section" style="display:none">
         <div class="card trend-wrap"><table class="trend-table" id="trend-table"></table></div>
       </div>
     </div>
 
-    <!-- 자산이동 -->
-    <div class="page" id="page-transfer">
-      <div class="add-btn-row"><button class="btn-add amber" onclick="openTransferModal()">＋ 이동 추가</button></div>
-      <div class="record-list" id="transfer-list"></div>
-    </div>
-
-    <!-- 설정 -->
+    <!-- ④ 설정 -->
     <div class="page" id="page-settings">
       <div class="setting-group">
         <div class="setting-group-title">💱 환율 (자동)</div>
         <div class="setting-row">
-          <div><div class="setting-row-label">🇻🇳 VND → KRW</div><div class="setting-row-sub" id="set-vnd-sub">앱 열 때 자동 업데이트</div></div>
-          <div class="setting-row-value" id="set-vnd-rate">-</div>
+          <div><div class="setting-label">🇻🇳 VND → KRW</div><div class="setting-sub" id="set-vnd-sub">자동 업데이트</div></div>
+          <div class="setting-val" id="set-vnd-rate">-</div>
         </div>
         <div class="setting-row">
-          <div><div class="setting-row-label">💵 USD → KRW</div><div class="setting-row-sub" id="set-usd-sub">앱 열 때 자동 업데이트</div></div>
-          <div class="setting-row-value" id="set-usd-rate">-</div>
+          <div><div class="setting-label">💵 USD → KRW</div><div class="setting-sub" id="set-usd-sub">자동 업데이트</div></div>
+          <div class="setting-val" id="set-usd-rate">-</div>
         </div>
-        <div style="padding:10px 18px;font-size:11px;color:var(--muted2)">🔄 앱 열 때마다 자동 업데이트돼요</div>
+        <div style="padding:10px 18px;font-size:11px;color:var(--muted2)">🔄 앱 열 때마다 자동 업데이트</div>
       </div>
       <div class="setting-group">
         <div class="setting-group-title">🎯 목표 자산</div>
         <div class="setting-row" onclick="openSettingModal('goal')">
-          <div><div class="setting-row-label">목표 금액 (원화)</div><div class="setting-row-sub">달성 시 다음 목표로 변경하세요</div></div>
-          <div style="display:flex;align-items:center;gap:4px"><div class="setting-row-value" id="set-goal">-</div><div style="color:var(--muted);margin-left:4px">›</div></div>
+          <div><div class="setting-label">목표 금액 (원화)</div><div class="setting-sub">달성 시 다음 목표로 변경</div></div>
+          <div style="display:flex;align-items:center;gap:4px"><div class="setting-val" id="set-goal">-</div><div style="color:var(--muted)">›</div></div>
         </div>
+      </div>
+      <div class="setting-group">
+        <div class="setting-group-title">💾 데이터 백업</div>
+        <div class="setting-row" onclick="exportData()">
+          <div><div class="setting-label">📤 내보내기</div><div class="setting-sub">업데이트 전 필수! JSON 파일 저장</div></div>
+          <div style="color:var(--muted)">›</div>
+        </div>
+        <div class="setting-row" onclick="document.getElementById('import-file').click()">
+          <div><div class="setting-label">📥 가져오기</div><div class="setting-sub">백업 파일로 복구</div></div>
+          <div style="color:var(--muted)">›</div>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)"/>
+        <div style="padding:10px 18px;font-size:11px;color:var(--amber)">⚠️ 업데이트 전 반드시 백업하세요!</div>
       </div>
     </div>
 
@@ -304,49 +330,62 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
     <button class="nav-btn active" onclick="switchPage('dash')"><span class="nav-icon">📊</span><span class="nav-label">대시보드</span></button>
     <button class="nav-btn" onclick="switchPage('assets')"><span class="nav-icon">💼</span><span class="nav-label">자산</span></button>
     <button class="nav-btn" onclick="switchPage('income')"><span class="nav-icon">📈</span><span class="nav-label">수익·지출</span></button>
-    <button class="nav-btn" onclick="switchPage('transfer')"><span class="nav-icon">🔄</span><span class="nav-label">자산이동</span></button>
     <button class="nav-btn" onclick="switchPage('settings')"><span class="nav-icon">⚙️</span><span class="nav-label">설정</span></button>
   </nav>
 </div>
 
-<!-- 자산 모달 -->
-<div class="modal-overlay" id="modal-asset">
+<!-- 계좌 잔액 수정 모달 -->
+<div class="modal-overlay" id="modal-account">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-title" id="asset-modal-title">자산 추가</div>
-    <div class="type-selector">
-      <button class="type-sel-btn active" id="atype-cash" onclick="selectAssetType('cash')"><span class="type-sel-icon">💵</span><span class="type-sel-label">현금·예금</span></button>
-      <button class="type-sel-btn" id="atype-stock" onclick="selectAssetType('stock')"><span class="type-sel-icon">📈</span><span class="type-sel-label">주식</span></button>
-      <button class="type-sel-btn" id="atype-coin" onclick="selectAssetType('coin')"><span class="type-sel-icon">🪙</span><span class="type-sel-label">코인</span></button>
-      <button class="type-sel-btn" id="atype-re" onclick="selectAssetType('realestate')"><span class="type-sel-icon">🏠</span><span class="type-sel-label">부동산</span></button>
-    </div>
-    <div id="form-cash">
-      <div class="form-group"><label class="form-label">이름</label><input class="form-input" id="a-cash-name" placeholder="예) 신한은행 정기예금"/></div>
-      <div class="currency-selector"><button class="currency-sel-btn active" id="cash-cur-krw" onclick="selectCashCur('KRW')">🇰🇷 원화</button><button class="currency-sel-btn" id="cash-cur-vnd" onclick="selectCashCur('VND')">🇻🇳 베트남동</button></div>
-      <div class="form-group"><label class="form-label">잔액</label><input class="form-input" id="a-cash-amount" type="text" inputmode="numeric" placeholder="10,000,000"/></div>
-      <div class="form-group"><label class="form-label">금리 (연 %, 없으면 0)</label><input class="form-input" id="a-cash-rate" type="text" inputmode="decimal" placeholder="3.5"/></div>
-    </div>
-    <div id="form-stock" style="display:none">
-      <div class="form-group"><label class="form-label">종목명</label><input class="form-input" id="a-stock-name" placeholder="예) 삼성전자"/></div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">보유 수량</label><input class="form-input" id="a-stock-qty" type="text" inputmode="numeric" placeholder="10"/></div>
-        <div class="form-group"><label class="form-label">현재가 (원)</label><input class="form-input" id="a-stock-price" type="text" inputmode="numeric" placeholder="75,000"/></div>
+    <div class="modal-title" id="account-modal-title">계좌 잔액 수정</div>
+    <div class="info-box">💡 수익/지출 입력 시 자동으로 반영돼요. 초기 잔액 설정이나 오류 수정 시에만 직접 수정하세요.</div>
+    <div class="form-group"><label class="form-label" id="account-modal-label">잔액</label><input class="form-input" id="account-input" type="text" inputmode="numeric" placeholder="0"/></div>
+    <button class="btn-primary" onclick="saveAccount()">저장하기</button>
+    <button class="btn-cancel" onclick="closeModal('modal-account')">취소</button>
+  </div>
+</div>
+
+<!-- 투자자산 추가/수정 모달 -->
+<div class="modal-overlay" id="modal-invest">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="invest-modal-title">투자 자산 추가</div>
+    <div class="form-group">
+      <label class="form-label">종류</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px">
+        <button class="cur-btn active" id="itype-stock" onclick="selectInvestType('stock')" style="font-size:20px;padding:12px">📈<div style="font-size:10px;margin-top:4px;font-weight:700">주식</div></button>
+        <button class="cur-btn" id="itype-coin" onclick="selectInvestType('coin')" style="font-size:20px;padding:12px">🪙<div style="font-size:10px;margin-top:4px;font-weight:700">코인</div></button>
+        <button class="cur-btn" id="itype-re" onclick="selectInvestType('realestate')" style="font-size:20px;padding:12px">🏠<div style="font-size:10px;margin-top:4px;font-weight:700">부동산</div></button>
       </div>
     </div>
-    <div id="form-coin" style="display:none">
-      <div class="form-group"><label class="form-label">보유 USDT</label><input class="form-input" id="a-coin-amount" type="text" inputmode="decimal" placeholder="1,000"/></div>
-      <div class="form-group"><label class="form-label">메모 (거래소 등)</label><input class="form-input" id="a-coin-memo" placeholder="예) 바이낸스"/></div>
-    </div>
-    <div id="form-re" style="display:none">
-      <div class="form-group"><label class="form-label">물건명 / 주소</label><input class="form-input" id="a-re-name" placeholder="예) 서울 마포구 아파트"/></div>
-      <div class="currency-selector"><button class="currency-sel-btn active" id="re-cur-krw" onclick="selectReCur('KRW')">🇰🇷 원화</button><button class="currency-sel-btn" id="re-cur-vnd" onclick="selectReCur('VND')">🇻🇳 베트남동</button></div>
+    <!-- 주식 -->
+    <div id="if-stock">
+      <div class="form-group"><label class="form-label">종목명</label><input class="form-input" id="i-stock-name" placeholder="예) 삼성전자"/></div>
       <div class="form-row">
-        <div class="form-group"><label class="form-label">취득가</label><input class="form-input" id="a-re-buy" type="text" inputmode="numeric" placeholder="450,000,000"/></div>
-        <div class="form-group"><label class="form-label">현재 시가</label><input class="form-input" id="a-re-now" type="text" inputmode="numeric" placeholder="530,000,000"/></div>
+        <div class="form-group"><label class="form-label">보유 수량</label><input class="form-input" id="i-stock-qty" type="text" inputmode="numeric" placeholder="10"/></div>
+        <div class="form-group"><label class="form-label">현재가 (원)</label><input class="form-input" id="i-stock-price" type="text" inputmode="numeric" placeholder="75,000"/></div>
       </div>
     </div>
-    <button class="btn-primary" onclick="saveAsset()">저장하기</button>
-    <button class="btn-cancel" onclick="closeModal('modal-asset')">취소</button>
+    <!-- 코인 -->
+    <div id="if-coin" style="display:none">
+      <div class="form-group"><label class="form-label">보유 USDT</label><input class="form-input" id="i-coin-amount" type="text" inputmode="decimal" placeholder="1,000"/></div>
+      <div class="form-group"><label class="form-label">메모 (거래소 등)</label><input class="form-input" id="i-coin-memo" placeholder="예) 바이낸스"/></div>
+    </div>
+    <!-- 부동산 -->
+    <div id="if-re" style="display:none">
+      <div class="form-group"><label class="form-label">물건명 / 주소</label><input class="form-input" id="i-re-name" placeholder="예) 서울 마포구 아파트"/></div>
+      <div class="cur-selector">
+        <button class="cur-btn active" id="re-cur-krw" onclick="selectReCur('KRW')">🇰🇷 원화</button>
+        <button class="cur-btn" id="re-cur-vnd" onclick="selectReCur('VND')">🇻🇳 베트남동</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">취득가</label><input class="form-input" id="i-re-buy" type="text" inputmode="numeric" placeholder="450,000,000"/></div>
+        <div class="form-group"><label class="form-label">현재 시가</label><input class="form-input" id="i-re-now" type="text" inputmode="numeric" placeholder="530,000,000"/></div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="saveInvest()">저장하기</button>
+    <button class="btn-cancel" onclick="closeModal('modal-invest')">취소</button>
   </div>
 </div>
 
@@ -355,21 +394,22 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="income-modal-title">수익 기록</div>
+    <div class="info-box">💡 수익은 해당 통화 계좌에 자동으로 반영돼요</div>
     <div class="form-group"><label class="form-label">연월</label><input class="form-input" id="inc-month" type="month"/></div>
-    <div class="section-title" style="margin-top:4px">🇻🇳 베트남동 수익</div>
+    <div class="section-title" style="margin-top:4px">🇻🇳 베트남 계좌 수익 (동)</div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">급여 (VND)</label><input class="form-input" id="inc-salary" type="text" inputmode="numeric" placeholder="0"/></div>
-      <div class="form-group"><label class="form-label">인센티브 (VND)</label><input class="form-input" id="inc-incentive" type="text" inputmode="numeric" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">급여</label><input class="form-input" id="inc-salary" type="text" inputmode="numeric" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">인센티브</label><input class="form-input" id="inc-incentive" type="text" inputmode="numeric" placeholder="0"/></div>
     </div>
-    <div class="form-group"><label class="form-label">부가수입 (VND)</label><input class="form-input" id="inc-extra-vnd" type="text" inputmode="numeric" placeholder="0"/></div>
-    <div class="section-title" style="margin-top:4px">🇰🇷 원화 수익</div>
+    <div class="form-group"><label class="form-label">부가수입</label><input class="form-input" id="inc-extra-vnd" type="text" inputmode="numeric" placeholder="0"/></div>
+    <div class="section-title" style="margin-top:4px">🇰🇷 한국 계좌 수익 (원)</div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">이자 (KRW)</label><input class="form-input" id="inc-interest" type="text" inputmode="numeric" placeholder="0"/></div>
-      <div class="form-group"><label class="form-label">주식 배당/매각 (KRW)</label><input class="form-input" id="inc-stock" type="text" inputmode="numeric" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">이자</label><input class="form-input" id="inc-interest" type="text" inputmode="numeric" placeholder="0"/></div>
+      <div class="form-group"><label class="form-label">주식 배당/매각</label><input class="form-input" id="inc-stock" type="text" inputmode="numeric" placeholder="0"/></div>
     </div>
-    <div class="form-group"><label class="form-label">기타 (KRW)</label><input class="form-input" id="inc-other-krw" type="text" inputmode="numeric" placeholder="0"/></div>
-    <div class="section-title" style="margin-top:4px">💵 달러 수익</div>
-    <div class="form-group"><label class="form-label">코인 수익 (USDT)</label><input class="form-input" id="inc-coin" type="text" inputmode="decimal" placeholder="0"/></div>
+    <div class="form-group"><label class="form-label">기타 (원)</label><input class="form-input" id="inc-other-krw" type="text" inputmode="numeric" placeholder="0"/></div>
+    <div class="section-title" style="margin-top:4px">🪙 코인 수익 (USDT)</div>
+    <div class="form-group"><input class="form-input" id="inc-coin" type="text" inputmode="decimal" placeholder="0"/></div>
     <button class="btn-primary" onclick="saveIncome()">저장하기</button>
     <button class="btn-cancel" onclick="closeModal('modal-income')">취소</button>
   </div>
@@ -380,6 +420,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
   <div class="modal">
     <div class="modal-handle"></div>
     <div class="modal-title" id="expense-modal-title">지출 기록</div>
+    <div class="info-box">💡 지출은 해당 통화 계좌에서 자동으로 차감돼요</div>
     <div class="form-group"><label class="form-label">연월</label><input class="form-input" id="exp-month" type="month"/></div>
     <div class="form-group"><label class="form-label">카테고리</label>
       <select class="form-select" id="exp-category">
@@ -388,28 +429,14 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
         <option value="other">📦 기타</option>
       </select>
     </div>
-    <div class="currency-selector"><button class="currency-sel-btn active" id="exp-cur-krw" onclick="selectExpCur('KRW')">🇰🇷 원화</button><button class="currency-sel-btn" id="exp-cur-vnd" onclick="selectExpCur('VND')">🇻🇳 베트남동</button></div>
+    <div class="cur-selector">
+      <button class="cur-btn active" id="exp-cur-krw" onclick="selectExpCur('KRW')">🇰🇷 원화</button>
+      <button class="cur-btn" id="exp-cur-vnd" onclick="selectExpCur('VND')">🇻🇳 베트남동</button>
+    </div>
     <div class="form-group"><label class="form-label">금액</label><input class="form-input" id="exp-amount" type="text" inputmode="numeric" placeholder="0"/></div>
     <div class="form-group"><label class="form-label">메모 (선택)</label><input class="form-input" id="exp-memo" placeholder="예) 이번달 생활비"/></div>
     <button class="btn-primary" onclick="saveExpense()">저장하기</button>
     <button class="btn-cancel" onclick="closeModal('modal-expense')">취소</button>
-  </div>
-</div>
-
-<!-- 자산이동 모달 -->
-<div class="modal-overlay" id="modal-transfer">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-title">자산 이동</div>
-    <div class="form-group"><label class="form-label">날짜</label><input class="form-input" id="tr-date" type="date"/></div>
-    <div class="form-group"><label class="form-label">출처 자산</label><select class="form-select" id="tr-from"></select></div>
-    <div class="form-group"><label class="form-label">출처 금액 (해당 통화로 입력)</label><input class="form-input" id="tr-from-amount" type="text" inputmode="numeric" placeholder="0"/></div>
-    <div class="divider"></div>
-    <div class="form-group"><label class="form-label">목적지 자산</label><select class="form-select" id="tr-to"></select></div>
-    <div class="form-group"><label class="form-label">도착 금액 (수수료 차감 후 실금액)</label><input class="form-input" id="tr-to-amount" type="text" inputmode="numeric" placeholder="0"/></div>
-    <div class="form-group"><label class="form-label">메모 (선택)</label><input class="form-input" id="tr-memo" placeholder="예) 코인 추가 투자 (수수료 $6)"/></div>
-    <button class="btn-primary" onclick="saveTransfer()">저장하기</button>
-    <button class="btn-cancel" onclick="closeModal('modal-transfer')">취소</button>
   </div>
 </div>
 
@@ -426,161 +453,292 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
 </div>
 
 <script>
-const KEY='mymoney_v1';
-function load(){
-  try{
-    const d=JSON.parse(localStorage.getItem(KEY))||def();
-    // 구버전 데이터 마이그레이션 (없는 필드 기본값으로 채우기)
-    if(!d.expenses) d.expenses=[];
-    if(!d.transfers) d.transfers=[];
-    if(!d.settings.goal) d.settings.goal=100000000;
-    if(!d.settings.rateUpdatedAt) d.settings.rateUpdatedAt='';
-    return d;
-  }catch(e){return def();}
+// ══════════════════════════════
+// 데이터 구조
+// ══════════════════════════════
+const KEY = 'mymoney_v1';
+
+function defaultData() {
+  return {
+    accounts: { KRW: 0, VND: 0 },  // 계좌 잔액
+    invests: [],                     // 투자자산 (주식/코인/부동산)
+    incomes: [],                     // 수익 기록
+    expenses: [],                    // 지출 기록
+    settings: { vndRate:52, usdRate:1380, goal:100000000, rateUpdatedAt:'' }
+  };
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
-function def(){return{assets:[],incomes:[],expenses:[],transfers:[],settings:{vndRate:52,usdRate:1380,goal:100000000,rateUpdatedAt:''}};}
-let state=load();
 
-function fmtKRW(n){if(!n||isNaN(n))return'0원';if(n>=100000000)return(n/100000000).toFixed(1).replace(/\.0$/,'')+'억원';if(n>=10000)return Math.round(n/10000).toLocaleString()+'만원';return Math.round(n).toLocaleString()+'원';}
-function fmtNum(n){return Math.round(n||0).toLocaleString();}
-function fmtVND(n){return Math.round(n||0).toLocaleString()+'동';}
-function toComma(v){const n=String(v).replace(/[^0-9.]/g,'');const p=n.split('.');p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return p.join('.');}
-function fromComma(v){return parseFloat(String(v).replace(/,/g,''))||0;}
-function bindComma(id){const el=document.getElementById(id);if(!el||el._bound)return;el._bound=true;el.addEventListener('input',()=>{const pos=el.selectionStart,b=el.value.length;el.value=toComma(el.value);const a=el.value.length;el.setSelectionRange(pos+(a-b),pos+(a-b));});}
-function toKRW(a,c){const s=state.settings;if(c==='KRW')return a;if(c==='VND')return a/10000*s.vndRate;if(c==='USD')return a*s.usdRate;return a;}
-function getVal(a){if(a.type==='cash')return toKRW(a.amount,a.currency);if(a.type==='stock')return a.qty*a.price;if(a.type==='coin')return toKRW(a.amount,'USD');if(a.type==='realestate')return toKRW(a.now,a.currency);return 0;}
-function incKRW(i){const s=state.settings;return((i.salary||0)+(i.incentive||0)+(i.extraVnd||0))/10000*s.vndRate+(i.interest||0)+(i.stock||0)+(i.otherKrw||0)+(i.coin||0)*s.usdRate;}
-function expKRW(e){return toKRW(e.amount||0,e.currency||'KRW');}
-function thisMonth(){return new Date().toISOString().slice(0,7);}
-function lastMonth(){const d=new Date();d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7);}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY)) || defaultData();
+    // 마이그레이션
+    if (!d.accounts) d.accounts = { KRW:0, VND:0 };
+    if (!d.invests) {
+      // 구버전 assets에서 투자자산만 이전
+      d.invests = (d.assets||[]).filter(a=>a.type!=='cash');
+    }
+    if (!d.incomes) d.incomes = [];
+    if (!d.expenses) d.expenses = [];
+    if (!d.settings) d.settings = { vndRate:52, usdRate:1380, goal:100000000, rateUpdatedAt:'' };
+    if (!d.settings.goal) d.settings.goal = 100000000;
+    if (!d.settings.rateUpdatedAt) d.settings.rateUpdatedAt = '';
+    return d;
+  } catch(e) { return defaultData(); }
+}
 
-function initDate(){document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});}
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+let state = load();
 
-const pageMap={dash:'page-dash',assets:'page-assets',income:'page-income',transfer:'page-transfer',settings:'page-settings'};
-const navIdx={dash:0,assets:1,income:2,transfer:3,settings:4};
-function switchPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById(pageMap[n]).classList.add('active');document.querySelectorAll('.nav-btn')[navIdx[n]].classList.add('active');render();}
+// ══════════════════════════════
+// 유틸
+// ══════════════════════════════
+function fmtKRW(n) {
+  if (!n||isNaN(n)) return '0원';
+  if (n>=100000000) return (n/100000000).toFixed(1).replace(/\.0$/,'')+'억원';
+  if (n>=10000) return Math.round(n/10000).toLocaleString()+'만원';
+  return Math.round(n).toLocaleString()+'원';
+}
+function fmtNum(n) { return Math.round(n||0).toLocaleString(); }
+function fmtVND(n) { return Math.round(n||0).toLocaleString()+'동'; }
+function toComma(v) {
+  const n=String(v).replace(/[^0-9.]/g,'');
+  const p=n.split('.');
+  p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return p.join('.');
+}
+function fromComma(v) { return parseFloat(String(v).replace(/,/g,''))||0; }
+function bindComma(id) {
+  const el=document.getElementById(id);
+  if (!el||el._bound) return;
+  el._bound=true;
+  el.addEventListener('input',()=>{
+    const pos=el.selectionStart,b=el.value.length;
+    el.value=toComma(el.value);
+    const a=el.value.length;
+    el.setSelectionRange(pos+(a-b),pos+(a-b));
+  });
+}
+function toKRW(amount,currency) {
+  const s=state.settings;
+  if (currency==='KRW') return amount;
+  if (currency==='VND') return amount/10000*s.vndRate;
+  if (currency==='USD') return amount*s.usdRate;
+  return amount;
+}
+function investValKRW(inv) {
+  if (inv.type==='stock') return inv.qty*inv.price;
+  if (inv.type==='coin') return toKRW(inv.amount,'USD');
+  if (inv.type==='realestate') return toKRW(inv.now, inv.currency);
+  return 0;
+}
+function incomeToKRW(inc) {
+  const s=state.settings;
+  return ((inc.salary||0)+(inc.incentive||0)+(inc.extraVnd||0))/10000*s.vndRate
+       + (inc.interest||0)+(inc.stock||0)+(inc.otherKrw||0)
+       + (inc.coin||0)*s.usdRate;
+}
+function expenseToKRW(exp) { return toKRW(exp.amount||0, exp.currency||'KRW'); }
+function thisMonth() { return new Date().toISOString().slice(0,7); }
+function lastMonth() { const d=new Date(); d.setMonth(d.getMonth()-1); return d.toISOString().slice(0,7); }
+function totalAsset() {
+  const accKRW = state.accounts.KRW + toKRW(state.accounts.VND,'VND');
+  const investKRW = state.invests.reduce((s,i)=>s+investValKRW(i),0);
+  return accKRW + investKRW;
+}
 
-let incomeTab='inc';
-function switchIncomeTab(tab,btn){incomeTab=tab;document.querySelectorAll('.income-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.getElementById('inc-section').style.display=tab==='inc'?'block':'none';document.getElementById('exp-section').style.display=tab==='exp'?'block':'none';document.getElementById('trend-section').style.display=tab==='trend'?'block':'none';if(tab==='trend')renderTrend();}
+// ══════════════════════════════
+// 초기화 / 페이지 전환
+// ══════════════════════════════
+function initDate() {
+  document.getElementById('topbar-date').textContent =
+    new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+}
+const pageMap={dash:'page-dash',assets:'page-assets',income:'page-income',settings:'page-settings'};
+const navIdx={dash:0,assets:1,income:2,settings:3};
+function switchPage(n) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(pageMap[n]).classList.add('active');
+  document.querySelectorAll('.nav-btn')[navIdx[n]].classList.add('active');
+  render();
+}
 
-function render(){renderDash();renderAssets();renderIncome();renderExpense();renderTransfer();renderSettings();}
+// ══════════════════════════════
+// 수익/지출 서브탭
+// ══════════════════════════════
+let subTab='inc';
+function switchSubTab(tab,btn) {
+  subTab=tab;
+  document.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('inc-section').style.display=tab==='inc'?'block':'none';
+  document.getElementById('exp-section').style.display=tab==='exp'?'block':'none';
+  document.getElementById('trend-section').style.display=tab==='trend'?'block':'none';
+  if (tab==='trend') renderTrend();
+}
 
-function renderDash(){
-  const total=state.assets.reduce((s,a)=>s+getVal(a),0);
-  document.getElementById('hero-total').innerHTML=fmtKRW(total).replace('원','')+'<span class="hero-unit">원</span>';
-  const tM=state.incomes.find(i=>i.month===thisMonth()),lM=state.incomes.find(i=>i.month===lastMonth());
-  const tI=tM?incKRW(tM):0,lI=lM?incKRW(lM):0,diff=tI-lI;
+// ══════════════════════════════
+// 렌더링
+// ══════════════════════════════
+function render() { renderDash(); renderAssets(); renderIncome(); renderExpense(); renderSettings(); }
+
+function renderDash() {
+  const total = totalAsset();
+  document.getElementById('hero-total').innerHTML = Math.round(total).toLocaleString('ko-KR')+'<span class="hero-unit">원</span>';
+
+  // 이번달 수익/지출
+  const tM=state.incomes.find(i=>i.month===thisMonth());
+  const lM=state.incomes.find(i=>i.month===lastMonth());
+  const tI=tM?incomeToKRW(tM):0, lI=lM?incomeToKRW(lM):0;
+  const diff=tI-lI;
   const ce=document.getElementById('hero-change');
-  if(tM||lM){ce.textContent=`이번달 수익 ${diff>=0?'+':''}${fmtKRW(diff)} (지난달 대비)`;ce.className='hero-change '+(diff>=0?'up':'down');}
-  else{ce.textContent='수익을 입력해보세요';ce.className='hero-change flat';}
-  const goal=state.settings.goal||100000000,pct=Math.min(100,Math.round(total/goal*100));
+  if (tM||lM) {
+    ce.textContent=`이번달 수익 ${diff>=0?'+':''}${fmtKRW(diff)} (지난달 대비)`;
+    ce.className='hero-change '+(diff>=0?'up':'down');
+  } else { ce.textContent='수익을 입력해보세요'; ce.className='hero-change flat'; }
+
+  // 목표
+  const goal=state.settings.goal||100000000;
+  const pct=Math.min(100,Math.round(total/goal*100));
   document.getElementById('goal-pct').textContent=pct+'%';
   document.getElementById('goal-bar').style.width=pct+'%';
   document.getElementById('goal-target').textContent='목표: '+fmtKRW(goal);
-  document.getElementById('goal-remain-amt').textContent=fmtKRW(Math.max(0,goal-total));
-  const krw=state.assets.filter(a=>a.currency==='KRW'||a.type==='stock').reduce((s,a)=>s+getVal(a),0);
-  const vnd=state.assets.filter(a=>a.currency==='VND').reduce((s,a)=>s+(a.type==='cash'?a.amount:a.now),0);
-  const usd=state.assets.filter(a=>a.type==='coin').reduce((s,a)=>s+a.amount,0);
-  document.getElementById('cur-krw').textContent=fmtKRW(krw);
-  document.getElementById('cur-vnd').textContent=vnd>0?fmtNum(vnd)+'동':'-';
-  document.getElementById('cur-usd').textContent=usd>0?'$'+usd.toLocaleString():'-';
-  const tExp=state.expenses.filter(e=>e.month===thisMonth()).reduce((s,e)=>s+expKRW(e),0);
+  document.getElementById('goal-remain').textContent=fmtKRW(Math.max(0,goal-total));
+
+  // 계좌
+  document.getElementById('acc-krw-bal').textContent=fmtKRW(state.accounts.KRW);
+  document.getElementById('acc-vnd-bal').textContent=fmtVND(state.accounts.VND);
+  document.getElementById('acc-vnd-krw').textContent='≈ '+fmtKRW(toKRW(state.accounts.VND,'VND'));
+  // USDT 잔액 (코인 투자자산 합계)
+  const usdtTotal=state.invests.filter(x=>x.type==='coin').reduce((s,x)=>s+x.amount,0);
+  document.getElementById('acc-usdt-bal').textContent='$'+usdtTotal.toLocaleString();
+  document.getElementById('acc-usdt-krw').textContent='≈ '+fmtKRW(toKRW(usdtTotal,'USD'));
+
+  // 이번달 요약
+  const tExp=state.expenses.filter(e=>e.month===thisMonth()).reduce((s,e)=>s+expenseToKRW(e),0);
   const net=tI-tExp;
   document.getElementById('dash-inc').textContent=fmtKRW(tI);
   document.getElementById('dash-exp').textContent=fmtKRW(tExp);
-  const ne=document.getElementById('dash-net');ne.textContent=(net>=0?'+':'')+fmtKRW(net);ne.style.color=net>=0?'var(--green)':'var(--red)';
-  const mx=Math.max(tI,lI,1);
-  document.getElementById('bar-last').style.height=Math.max(4,Math.round(lI/mx*60))+'px';
-  document.getElementById('bar-this').style.height=Math.max(4,Math.round(tI/mx*60))+'px';
-  document.getElementById('bar-last-val').textContent=fmtKRW(lI);
-  document.getElementById('bar-this-val').textContent=fmtKRW(tI);
-  const be=document.getElementById('compare-badge');
-  if(tM||lM){const s=diff>0?'+':'';be.textContent=s+fmtKRW(diff);be.className='compare-diff '+(diff>0?'up':diff<0?'down':'flat');}
-  else{be.textContent='-';be.className='compare-diff flat';}
-  const le=document.getElementById('dash-asset-list');
-  const icm={cash:'💵',stock:'📈',coin:'🪙',realestate:'🏠'};
-  const cm={cash:'rgba(79,142,247,0.15)',stock:'rgba(15,224,160,0.15)',coin:'rgba(247,192,79,0.15)',realestate:'rgba(168,85,247,0.15)'};
-  if(!state.assets.length){le.innerHTML='<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-text">자산을 추가해보세요</div><div class="empty-sub">자산 탭에서 추가할 수 있어요</div></div>';return;}
-  le.innerHTML=state.assets.slice(0,5).map(a=>`<div class="asset-mini-card"><div class="asset-mini-left"><div class="asset-mini-icon" style="background:${cm[a.type]}">${icm[a.type]}</div><div><div class="asset-mini-name">${a.name}</div><div class="asset-mini-sub">${a.type==='coin'?'USDT':a.type==='stock'?fmtNum(a.qty)+'주':a.currency==='VND'?'베트남동':'원화'}</div></div></div><div><div class="asset-mini-amount">${fmtKRW(getVal(a))}</div><div class="asset-mini-currency">원화 환산</div></div></div>`).join('');
+  const ne=document.getElementById('dash-net');
+  ne.textContent=(net>=0?'+':'')+fmtKRW(net);
+  ne.style.color=net>=0?'var(--green)':'var(--red)';
+
+  // 투자자산 미니
+  const el=document.getElementById('dash-invest-list');
+  if (!state.invests.length) {
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">투자 자산이 없어요</div><div class="empty-sub">자산 탭에서 추가하세요</div></div>';
+    return;
+  }
+  const icm={stock:'📈',coin:'🪙',realestate:'🏠'};
+  el.innerHTML=state.invests.map(inv=>`
+    <div class="asset-card" style="margin-bottom:8px">
+      <div class="asset-top">
+        <div><div class="asset-name">${icm[inv.type]} ${inv.name}</div>
+        <div class="asset-detail">${inv.type==='stock'?fmtNum(inv.qty)+'주':inv.type==='coin'?'USDT':inv.currency==='VND'?'베트남동':'원화'}</div></div>
+        <div><div class="asset-amount">${fmtKRW(investValKRW(inv))}</div><div class="asset-sub">원화 환산</div></div>
+      </div>
+    </div>`).join('');
 }
 
-let assetFilter='all';
-function filterAssets(f,btn){assetFilter=f;document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderAssets();}
-function renderAssets(){
-  const list=assetFilter==='all'?state.assets:state.assets.filter(a=>a.type===assetFilter);
-  const el=document.getElementById('asset-full-list');
-  if(!list.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-text">자산이 없어요</div><div class="empty-sub">+ 자산 추가를 눌러보세요</div></div>';return;}
-  const icm={cash:'💵',stock:'📈',coin:'🪙',realestate:'🏠'};
-  el.innerHTML=list.map((a,i)=>{
-    const v=getVal(a);let det='',tags='';
-    if(a.type==='cash'){det=fmtKRW(a.amount)+' ('+(a.currency==='VND'?'베트남동':'원화')+')';if(a.rate)tags+=`<span class="asset-tag blue">연 ${a.rate}%</span>`;}
-    else if(a.type==='stock'){det=fmtNum(a.qty)+'주 × '+fmtNum(a.price)+'원';}
-    else if(a.type==='coin'){det='$'+a.amount.toLocaleString()+' USDT';}
-    else if(a.type==='realestate'){det=fmtKRW(a.now)+' ('+(a.currency==='VND'?'베트남동':'원화')+')';if(a.buy){const e=a.now-a.buy,p=Math.round(e/a.buy*100);tags+=`<span class="asset-tag ${e>=0?'green':'red'}">${e>=0?'+':''}${fmtKRW(e)} (${p}%)</span>`;}}
-    return`<div class="asset-full-card" style="animation-delay:${i*0.05}s"><div class="asset-full-top"><div><div class="asset-full-name">${icm[a.type]} ${a.name}</div><div class="asset-full-type">${det}</div></div><div><div class="asset-full-amount">${fmtKRW(v)}</div><div class="asset-full-currency">원화 환산</div><div class="action-btns"><button class="btn-sm edit" onclick="editAsset(${a.id})">수정</button><button class="btn-sm del" onclick="deleteAsset(${a.id})">삭제</button></div></div></div>${tags?`<div class="asset-full-bottom">${tags}</div>`:''}</div>`;
+function renderAssets() {
+  // 계좌 잔액
+  document.getElementById('krw-bal-display').textContent=fmtKRW(state.accounts.KRW);
+  document.getElementById('vnd-bal-display').textContent=fmtVND(state.accounts.VND);
+  document.getElementById('vnd-bal-krw').textContent='≈ '+fmtKRW(toKRW(state.accounts.VND,'VND'));
+
+  // 투자자산
+  const el=document.getElementById('invest-list');
+  if (!state.invests.length) {
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">투자 자산이 없어요</div><div class="empty-sub">+ 추가 버튼을 눌러보세요</div></div>';
+    return;
+  }
+  const icm={stock:'📈',coin:'🪙',realestate:'🏠'};
+  el.innerHTML=state.invests.map((inv,i)=>{
+    const v=investValKRW(inv);
+    let det='', tags='';
+    if (inv.type==='stock') { det=fmtNum(inv.qty)+'주 × '+fmtNum(inv.price)+'원'; }
+    else if (inv.type==='coin') { det='$'+inv.amount.toLocaleString()+' USDT'; }
+    else if (inv.type==='realestate') {
+      det=fmtKRW(inv.now)+' ('+(inv.currency==='VND'?'베트남동':'원화')+')';
+      if (inv.buy) { const e=inv.now-inv.buy,p=Math.round(e/inv.buy*100); tags+=`<span class="tag ${e>=0?'green':'red'}">${e>=0?'+':''}${fmtKRW(e)} (${p}%)</span>`; }
+    }
+    return`<div class="asset-card" style="animation-delay:${i*0.05}s">
+      <div class="asset-top">
+        <div><div class="asset-name">${icm[inv.type]} ${inv.name}</div><div class="asset-detail">${det}</div></div>
+        <div><div class="asset-amount">${fmtKRW(v)}</div><div class="asset-sub">원화 환산</div>
+        <div class="action-row"><button class="btn-sm edit" onclick="editInvest(${inv.id})">수정</button><button class="btn-sm del" onclick="deleteInvest(${inv.id})">삭제</button></div></div>
+      </div>
+      ${tags?`<div class="asset-tags">${tags}</div>`:''}
+    </div>`;
   }).join('');
 }
 
-function renderIncome(){
-  const tM=state.incomes.find(i=>i.month===thisMonth()),lM=state.incomes.find(i=>i.month===lastMonth());
-  document.getElementById('inc-this-total').textContent=tM?fmtKRW(incKRW(tM)):'0원';
-  document.getElementById('inc-last-total').textContent=lM?fmtKRW(incKRW(lM)):'0원';
+function renderIncome() {
+  const tM=state.incomes.find(i=>i.month===thisMonth());
+  const lM=state.incomes.find(i=>i.month===lastMonth());
+  document.getElementById('inc-this').textContent=tM?fmtKRW(incomeToKRW(tM)):'0원';
+  document.getElementById('inc-last').textContent=lM?fmtKRW(incomeToKRW(lM)):'0원';
   const el=document.getElementById('income-list');
-  if(!state.incomes.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">수익 기록이 없어요</div></div>';return;}
+  if (!state.incomes.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-text">수익 기록이 없어요</div></div>'; return; }
   el.innerHTML=[...state.incomes].sort((a,b)=>b.month.localeCompare(a.month)).map((inc,i)=>{
-    const t=incKRW(inc),tags=[];
-    if(inc.salary)tags.push(`<span class="record-tag" style="background:rgba(79,142,247,0.1);color:var(--blue)">급여 ${fmtVND(inc.salary)}</span>`);
-    if(inc.incentive)tags.push(`<span class="record-tag" style="background:rgba(15,224,160,0.1);color:var(--green)">인센 ${fmtVND(inc.incentive)}</span>`);
-    if(inc.extraVnd)tags.push(`<span class="record-tag" style="background:rgba(247,192,79,0.1);color:var(--amber)">부가 ${fmtVND(inc.extraVnd)}</span>`);
-    if(inc.interest)tags.push(`<span class="record-tag" style="background:rgba(15,224,160,0.1);color:var(--green)">이자 ${fmtKRW(inc.interest)}</span>`);
-    if(inc.stock)tags.push(`<span class="record-tag" style="background:rgba(168,85,247,0.1);color:var(--purple)">주식 ${fmtKRW(inc.stock)}</span>`);
-    if(inc.coin)tags.push(`<span class="record-tag" style="background:rgba(247,192,79,0.1);color:var(--amber)">코인 $${inc.coin}</span>`);
-    if(inc.otherKrw)tags.push(`<span class="record-tag" style="background:var(--surface2);color:var(--muted2)">기타 ${fmtKRW(inc.otherKrw)}</span>`);
-    return`<div class="record-card" style="animation-delay:${i*0.05}s"><div class="record-top"><div class="record-month">${inc.month}</div><div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--green)">${fmtKRW(t)}</div></div><div class="record-tags">${tags.join('')}</div><div class="action-btns"><button class="btn-sm edit" onclick="editIncome(${inc.id})">수정</button><button class="btn-sm del" onclick="deleteIncome(${inc.id})">삭제</button></div></div>`;
+    const t=incomeToKRW(inc),tags=[];
+    if (inc.salary) tags.push(`<span class="record-tag" style="background:rgba(79,142,247,0.1);color:var(--blue)">급여 ${fmtVND(inc.salary)}</span>`);
+    if (inc.incentive) tags.push(`<span class="record-tag" style="background:rgba(15,224,160,0.1);color:var(--green)">인센 ${fmtVND(inc.incentive)}</span>`);
+    if (inc.extraVnd) tags.push(`<span class="record-tag" style="background:rgba(247,192,79,0.1);color:var(--amber)">부가 ${fmtVND(inc.extraVnd)}</span>`);
+    if (inc.interest) tags.push(`<span class="record-tag" style="background:rgba(15,224,160,0.1);color:var(--green)">이자 ${fmtKRW(inc.interest)}</span>`);
+    if (inc.stock) tags.push(`<span class="record-tag" style="background:rgba(168,85,247,0.1);color:var(--purple)">주식 ${fmtKRW(inc.stock)}</span>`);
+    if (inc.coin) tags.push(`<span class="record-tag" style="background:rgba(247,192,79,0.1);color:var(--amber)">코인 $${inc.coin}</span>`);
+    if (inc.otherKrw) tags.push(`<span class="record-tag" style="background:var(--surface2);color:var(--muted2)">기타 ${fmtKRW(inc.otherKrw)}</span>`);
+    return`<div class="record-card" style="animation-delay:${i*0.05}s">
+      <div class="record-top"><div class="record-month">${inc.month}</div><div class="record-total" style="color:var(--green)">${fmtKRW(t)}</div></div>
+      <div class="record-tags">${tags.join('')}</div>
+      <div class="action-row"><button class="btn-sm edit" onclick="editIncome(${inc.id})">수정</button><button class="btn-sm del" onclick="deleteIncome(${inc.id})">삭제</button></div>
+    </div>`;
   }).join('');
 }
 
-function renderExpense(){
-  const tE=state.expenses.filter(e=>e.month===thisMonth()).reduce((s,e)=>s+expKRW(e),0);
-  const lE=state.expenses.filter(e=>e.month===lastMonth()).reduce((s,e)=>s+expKRW(e),0);
-  document.getElementById('exp-this-total').textContent=fmtKRW(tE);
-  document.getElementById('exp-last-total').textContent=fmtKRW(lE);
+function renderExpense() {
+  const tE=state.expenses.filter(e=>e.month===thisMonth()).reduce((s,e)=>s+expenseToKRW(e),0);
+  const lE=state.expenses.filter(e=>e.month===lastMonth()).reduce((s,e)=>s+expenseToKRW(e),0);
+  document.getElementById('exp-this').textContent=fmtKRW(tE);
+  document.getElementById('exp-last').textContent=fmtKRW(lE);
   const el=document.getElementById('expense-list');
   const catL={living:'🏠 생활비',emergency:'🚨 긴급지출',other:'📦 기타'};
-  if(!state.expenses.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">💸</div><div class="empty-text">지출 기록이 없어요</div></div>';return;}
+  if (!state.expenses.length) { el.innerHTML='<div class="empty-state"><div class="empty-icon">💸</div><div class="empty-text">지출 기록이 없어요</div></div>'; return; }
   el.innerHTML=[...state.expenses].sort((a,b)=>b.month.localeCompare(a.month)).map((exp,i)=>
-    `<div class="record-card" style="animation-delay:${i*0.05}s"><div class="record-top"><div class="record-month">${exp.month}</div><div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--red)">-${fmtKRW(expKRW(exp))}</div></div><div class="record-tags"><span class="record-tag" style="background:rgba(247,79,106,0.1);color:var(--red)">${catL[exp.category]||'기타'}</span><span class="record-tag" style="background:var(--surface2);color:var(--muted2)">${exp.currency==='VND'?fmtVND(exp.amount):fmtKRW(exp.amount)}</span>${exp.memo?`<span class="record-tag" style="background:var(--surface2);color:var(--muted2)">${exp.memo}</span>`:''}</div><div class="action-btns"><button class="btn-sm edit" onclick="editExpense(${exp.id})">수정</button><button class="btn-sm del" onclick="deleteExpense(${exp.id})">삭제</button></div></div>`
+    `<div class="record-card" style="animation-delay:${i*0.05}s">
+      <div class="record-top"><div class="record-month">${exp.month}</div><div class="record-total" style="color:var(--red)">-${fmtKRW(expenseToKRW(exp))}</div></div>
+      <div class="record-tags">
+        <span class="record-tag" style="background:rgba(247,79,106,0.1);color:var(--red)">${catL[exp.category]||'기타'}</span>
+        <span class="record-tag" style="background:var(--surface2);color:var(--muted2)">${exp.currency==='VND'?fmtVND(exp.amount):fmtKRW(exp.amount)}</span>
+        ${exp.memo?`<span class="record-tag" style="background:var(--surface2);color:var(--muted2)">${exp.memo}</span>`:''}
+      </div>
+      <div class="action-row"><button class="btn-sm edit" onclick="editExpense(${exp.id})">수정</button><button class="btn-sm del" onclick="deleteExpense(${exp.id})">삭제</button></div>
+    </div>`
   ).join('');
 }
 
-function renderTrend(){
+function renderTrend() {
   const months=[...new Set([...state.incomes.map(i=>i.month),...state.expenses.map(e=>e.month)])].sort().reverse();
   const el=document.getElementById('trend-table');
-  if(!months.length){el.innerHTML='<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted)">수익/지출을 입력하면 추이가 보여요</td></tr>';return;}
-  const maxI=Math.max(...months.map(m=>{const i=state.incomes.find(x=>x.month===m);return i?incKRW(i):0;}),1);
+  if (!months.length) { el.innerHTML='<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted)">수익/지출을 입력하면 추이가 보여요</td></tr>'; return; }
+  const maxI=Math.max(...months.map(m=>{const i=state.incomes.find(x=>x.month===m);return i?incomeToKRW(i):0;}),1);
   const rows=months.map(m=>{
-    const inc=state.incomes.find(i=>i.month===m),iKRW=inc?incKRW(inc):0;
-    const eKRW=state.expenses.filter(e=>e.month===m).reduce((s,e)=>s+expKRW(e),0);
+    const inc=state.incomes.find(i=>i.month===m),iKRW=inc?incomeToKRW(inc):0;
+    const eKRW=state.expenses.filter(e=>e.month===m).reduce((s,e)=>s+expenseToKRW(e),0);
     const net=iKRW-eKRW,bp=Math.round(iKRW/maxI*100);
-    return`<tr><td>${m}</td><td style="color:var(--green)">${fmtKRW(iKRW)}</td><td style="color:var(--red)">${eKRW?'-'+fmtKRW(eKRW):'-'}</td><td><div class="mini-bar-wrap"><span class="${net>=0?'net-pos':'net-neg'}">${net>=0?'+':''}${fmtKRW(net)}</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${bp}%"></div></div></div></td></tr>`;
+    return`<tr><td>${m}</td><td style="color:var(--green)">${fmtKRW(iKRW)}</td><td style="color:var(--red)">${eKRW?'-'+fmtKRW(eKRW):'-'}</td>
+    <td><div class="mini-bar-wrap"><span class="${net>=0?'net-pos':'net-neg'}">${net>=0?'+':''}${fmtKRW(net)}</span><div class="mini-bar-bg"><div class="mini-bar-fill" style="width:${bp}%"></div></div></div></td></tr>`;
   }).join('');
-  const tI=months.reduce((s,m)=>{const i=state.incomes.find(x=>x.month===m);return s+(i?incKRW(i):0);},0);
-  const tE=months.reduce((s,m)=>s+state.expenses.filter(e=>e.month===m).reduce((ss,e)=>ss+expKRW(e),0),0);
+  const tI=months.reduce((s,m)=>{const i=state.incomes.find(x=>x.month===m);return s+(i?incomeToKRW(i):0);},0);
+  const tE=months.reduce((s,m)=>s+state.expenses.filter(e=>e.month===m).reduce((ss,e)=>ss+expenseToKRW(e),0),0);
   const tN=tI-tE;
-  el.innerHTML=`<thead><tr><th>월</th><th>수익</th><th>지출</th><th>순수익</th></tr></thead><tbody>${rows}<tr class="total-row"><td>합계</td><td style="color:var(--green)">${fmtKRW(tI)}</td><td style="color:var(--red)">${tE?'-'+fmtKRW(tE):'-'}</td><td><span class="${tN>=0?'net-pos':'net-neg'}">${tN>=0?'+':''}${fmtKRW(tN)}</span></td></tr></tbody>`;
+  el.innerHTML=`<thead><tr><th>월</th><th>수익</th><th>지출</th><th>순수익</th></tr></thead>
+  <tbody>${rows}<tr class="total-row"><td>합계</td><td style="color:var(--green)">${fmtKRW(tI)}</td><td style="color:var(--red)">${tE?'-'+fmtKRW(tE):'-'}</td>
+  <td><span class="${tN>=0?'net-pos':'net-neg'}">${tN>=0?'+':''}${fmtKRW(tN)}</span></td></tr></tbody>`;
 }
 
-function renderTransfer(){
-  const el=document.getElementById('transfer-list');
-  if(!state.transfers.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🔄</div><div class="empty-text">자산 이동 내역이 없어요</div><div class="empty-sub">원화→코인 등 자산 형태 변환 시 기록하세요</div></div>';return;}
-  el.innerHTML=[...state.transfers].sort((a,b)=>b.date.localeCompare(a.date)).map((tr,i)=>{
-    const fa=state.assets.find(a=>a.id===tr.fromId),ta=state.assets.find(a=>a.id===tr.toId);
-    return`<div class="transfer-card" style="animation-delay:${i*0.05}s"><div class="transfer-row"><div><div class="transfer-names">${fa?fa.name:'삭제된 자산'} → ${ta?ta.name:'삭제된 자산'}</div><div class="transfer-date">${tr.date}</div>${tr.memo?`<div class="transfer-memo">${tr.memo}</div>`:''}</div><div class="transfer-amounts"><div class="transfer-from">-${toComma(String(tr.fromAmount))}</div><div class="transfer-to">+${toComma(String(tr.toAmount))}</div></div></div><div class="action-btns"><button class="btn-sm del" onclick="deleteTransfer(${tr.id})">삭제</button></div></div>`;
-  }).join('');
-}
-
-function renderSettings(){
+function renderSettings() {
   const s=state.settings,u=s.rateUpdatedAt?s.rateUpdatedAt+' 기준':'업데이트 전';
   document.getElementById('set-vnd-rate').textContent=s.vndRate?s.vndRate+'원':'미설정';
   document.getElementById('set-usd-rate').textContent=s.usdRate?s.usdRate.toLocaleString()+'원':'미설정';
@@ -589,73 +747,286 @@ function renderSettings(){
   document.getElementById('set-goal').textContent=s.goal?fmtKRW(s.goal):'미설정';
 }
 
-// ── 자산 CRUD ──
-let curAssetType='cash',cashCur='KRW',reCur='KRW',editAssetId=null;
-function openAssetModal(){editAssetId=null;document.getElementById('asset-modal-title').textContent='자산 추가';selectAssetType('cash');['a-cash-name','a-cash-amount','a-cash-rate','a-stock-name','a-stock-qty','a-stock-price','a-coin-amount','a-coin-memo','a-re-name','a-re-buy','a-re-now'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el._bound=false;}});['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(bindComma);document.getElementById('modal-asset').classList.add('open');}
-function selectAssetType(t){curAssetType=t;['cash','stock','coin','re'].forEach(x=>{document.getElementById('atype-'+x).classList.toggle('active',x===(t==='realestate'?'re':t));document.getElementById('form-'+x).style.display=x===(t==='realestate'?'re':t)?'block':'none';});}
-function selectCashCur(c){cashCur=c;document.getElementById('cash-cur-krw').classList.toggle('active',c==='KRW');document.getElementById('cash-cur-vnd').classList.toggle('active',c==='VND');}
-function selectReCur(c){reCur=c;document.getElementById('re-cur-krw').classList.toggle('active',c==='KRW');document.getElementById('re-cur-vnd').classList.toggle('active',c==='VND');}
-function editAsset(id){const a=state.assets.find(x=>x.id===id);if(!a)return;editAssetId=id;document.getElementById('asset-modal-title').textContent='자산 수정';selectAssetType(a.type);['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(id=>{const el=document.getElementById(id);if(el)el._bound=false;});['a-cash-amount','a-stock-qty','a-stock-price','a-coin-amount','a-re-buy','a-re-now'].forEach(bindComma);if(a.type==='cash'){document.getElementById('a-cash-name').value=a.name;document.getElementById('a-cash-amount').value=toComma(String(a.amount));document.getElementById('a-cash-rate').value=a.rate||'';selectCashCur(a.currency);}else if(a.type==='stock'){document.getElementById('a-stock-name').value=a.name;document.getElementById('a-stock-qty').value=toComma(String(a.qty));document.getElementById('a-stock-price').value=toComma(String(a.price));}else if(a.type==='coin'){document.getElementById('a-coin-amount').value=toComma(String(a.amount));document.getElementById('a-coin-memo').value=a.name!=='USDT'?a.name:'';}else if(a.type==='realestate'){document.getElementById('a-re-name').value=a.name;document.getElementById('a-re-buy').value=toComma(String(a.buy));document.getElementById('a-re-now').value=toComma(String(a.now));selectReCur(a.currency);}document.getElementById('modal-asset').classList.add('open');}
-function saveAsset(){const id=editAssetId||Date.now();let asset=null;if(curAssetType==='cash'){const n=document.getElementById('a-cash-name').value.trim();if(!n)return alert('이름을 입력해주세요');asset={id,type:'cash',name:n,currency:cashCur,amount:fromComma(document.getElementById('a-cash-amount').value),rate:fromComma(document.getElementById('a-cash-rate').value)};}else if(curAssetType==='stock'){const n=document.getElementById('a-stock-name').value.trim();if(!n)return alert('종목명을 입력해주세요');asset={id,type:'stock',name:n,currency:'KRW',qty:fromComma(document.getElementById('a-stock-qty').value),price:fromComma(document.getElementById('a-stock-price').value)};}else if(curAssetType==='coin'){asset={id,type:'coin',name:document.getElementById('a-coin-memo').value.trim()||'USDT',currency:'USD',amount:fromComma(document.getElementById('a-coin-amount').value)};}else if(curAssetType==='realestate'){const n=document.getElementById('a-re-name').value.trim();if(!n)return alert('물건명을 입력해주세요');asset={id,type:'realestate',name:n,currency:reCur,buy:fromComma(document.getElementById('a-re-buy').value),now:fromComma(document.getElementById('a-re-now').value)};}if(!asset)return;if(editAssetId){const i=state.assets.findIndex(a=>a.id===editAssetId);if(i>=0)state.assets[i]=asset;}else state.assets.push(asset);editAssetId=null;save();closeModal('modal-asset');render();}
-function deleteAsset(id){if(!confirm('삭제할까요?'))return;state.assets=state.assets.filter(a=>a.id!==id);save();render();}
+// ══════════════════════════════
+// 계좌 수정
+// ══════════════════════════════
+let editingAccountCur='KRW';
+function openAccountModal(cur) {
+  editingAccountCur=cur;
+  document.getElementById('account-modal-title').textContent=cur==='KRW'?'🇰🇷 한국 계좌 잔액':'🇻🇳 베트남 계좌 잔액';
+  document.getElementById('account-modal-label').textContent=cur==='KRW'?'잔액 (원)':'잔액 (동)';
+  const el=document.getElementById('account-input');
+  el.value=toComma(String(state.accounts[cur]));
+  el._bound=false; bindComma('account-input');
+  document.getElementById('modal-account').classList.add('open');
+}
+function saveAccount() {
+  state.accounts[editingAccountCur]=fromComma(document.getElementById('account-input').value);
+  save(); closeModal('modal-account'); render();
+}
 
-// ── 수익 CRUD ──
+// ══════════════════════════════
+// 투자자산 CRUD
+// ══════════════════════════════
+let investType='stock', reCur='KRW', editInvestId=null;
+function openInvestModal() {
+  editInvestId=null;
+  document.getElementById('invest-modal-title').textContent='투자 자산 추가';
+  selectInvestType('stock');
+  ['i-stock-name','i-stock-qty','i-stock-price','i-coin-amount','i-coin-memo','i-re-name','i-re-buy','i-re-now'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el._bound=false;}});
+  ['i-stock-qty','i-stock-price','i-coin-amount','i-re-buy','i-re-now'].forEach(bindComma);
+  document.getElementById('modal-invest').classList.add('open');
+}
+function selectInvestType(t) {
+  investType=t;
+  ['stock','coin','re'].forEach(x=>{
+    document.getElementById('itype-'+x).classList.toggle('active',x===(t==='realestate'?'re':t));
+    document.getElementById('if-'+x).style.display=x===(t==='realestate'?'re':t)?'block':'none';
+  });
+}
+function selectReCur(c) { reCur=c; document.getElementById('re-cur-krw').classList.toggle('active',c==='KRW'); document.getElementById('re-cur-vnd').classList.toggle('active',c==='VND'); }
+function editInvest(id) {
+  const inv=state.invests.find(x=>x.id===id); if(!inv) return;
+  editInvestId=id;
+  document.getElementById('invest-modal-title').textContent='투자 자산 수정';
+  selectInvestType(inv.type);
+  ['i-stock-qty','i-stock-price','i-coin-amount','i-re-buy','i-re-now'].forEach(id=>{const el=document.getElementById(id);if(el)el._bound=false;});
+  ['i-stock-qty','i-stock-price','i-coin-amount','i-re-buy','i-re-now'].forEach(bindComma);
+  if (inv.type==='stock') { document.getElementById('i-stock-name').value=inv.name; document.getElementById('i-stock-qty').value=toComma(String(inv.qty)); document.getElementById('i-stock-price').value=toComma(String(inv.price)); }
+  else if (inv.type==='coin') { document.getElementById('i-coin-amount').value=toComma(String(inv.amount)); document.getElementById('i-coin-memo').value=inv.name!=='USDT'?inv.name:''; }
+  else if (inv.type==='realestate') { document.getElementById('i-re-name').value=inv.name; document.getElementById('i-re-buy').value=toComma(String(inv.buy)); document.getElementById('i-re-now').value=toComma(String(inv.now)); selectReCur(inv.currency); }
+  document.getElementById('modal-invest').classList.add('open');
+}
+function saveInvest() {
+  const id=editInvestId||Date.now(); let inv=null;
+  if (investType==='stock') { const n=document.getElementById('i-stock-name').value.trim(); if(!n) return alert('종목명을 입력해주세요'); inv={id,type:'stock',name:n,currency:'KRW',qty:fromComma(document.getElementById('i-stock-qty').value),price:fromComma(document.getElementById('i-stock-price').value)}; }
+  else if (investType==='coin') { inv={id,type:'coin',name:document.getElementById('i-coin-memo').value.trim()||'USDT',currency:'USD',amount:fromComma(document.getElementById('i-coin-amount').value)}; }
+  else if (investType==='realestate') { const n=document.getElementById('i-re-name').value.trim(); if(!n) return alert('물건명을 입력해주세요'); inv={id,type:'realestate',name:n,currency:reCur,buy:fromComma(document.getElementById('i-re-buy').value),now:fromComma(document.getElementById('i-re-now').value)}; }
+  if (!inv) return;
+  if (editInvestId) { const i=state.invests.findIndex(x=>x.id===editInvestId); if(i>=0) state.invests[i]=inv; }
+  else state.invests.push(inv);
+  editInvestId=null; save(); closeModal('modal-invest'); render();
+}
+function deleteInvest(id) { if(!confirm('삭제할까요?')) return; state.invests=state.invests.filter(x=>x.id!==id); save(); render(); }
+
+// ══════════════════════════════
+// 수익 CRUD (계좌 자동 반영)
+// ══════════════════════════════
 let editIncomeId=null;
-function openIncomeModal(){editIncomeId=null;document.getElementById('income-modal-title').textContent='수익 기록';document.getElementById('inc-month').value=thisMonth();['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id=>{const el=document.getElementById(id);el.value='';el._bound=false;});['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);document.getElementById('modal-income').classList.add('open');}
-function editIncome(id){const inc=state.incomes.find(i=>i.id===id);if(!inc)return;editIncomeId=id;document.getElementById('income-modal-title').textContent='수익 수정';document.getElementById('inc-month').value=inc.month;['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id=>{document.getElementById(id)._bound=false;});document.getElementById('inc-salary').value=inc.salary?toComma(String(inc.salary)):'';document.getElementById('inc-incentive').value=inc.incentive?toComma(String(inc.incentive)):'';document.getElementById('inc-extra-vnd').value=inc.extraVnd?toComma(String(inc.extraVnd)):'';document.getElementById('inc-interest').value=inc.interest?toComma(String(inc.interest)):'';document.getElementById('inc-stock').value=inc.stock?toComma(String(inc.stock)):'';document.getElementById('inc-other-krw').value=inc.otherKrw?toComma(String(inc.otherKrw)):'';document.getElementById('inc-coin').value=inc.coin?String(inc.coin):'';['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);document.getElementById('modal-income').classList.add('open');}
-function saveIncome(){const month=document.getElementById('inc-month').value;if(!month)return alert('연월을 선택해주세요');const rec={id:editIncomeId||Date.now(),month,salary:fromComma(document.getElementById('inc-salary').value),incentive:fromComma(document.getElementById('inc-incentive').value),extraVnd:fromComma(document.getElementById('inc-extra-vnd').value),interest:fromComma(document.getElementById('inc-interest').value),stock:fromComma(document.getElementById('inc-stock').value),otherKrw:fromComma(document.getElementById('inc-other-krw').value),coin:fromComma(document.getElementById('inc-coin').value)};if(editIncomeId){const i=state.incomes.findIndex(x=>x.id===editIncomeId);if(i>=0)state.incomes[i]=rec;}else{const i=state.incomes.findIndex(x=>x.month===month);if(i>=0){const e=state.incomes[i];state.incomes[i]={...e,salary:e.salary+rec.salary,incentive:e.incentive+rec.incentive,extraVnd:e.extraVnd+rec.extraVnd,interest:e.interest+rec.interest,stock:e.stock+rec.stock,otherKrw:e.otherKrw+rec.otherKrw,coin:e.coin+rec.coin};}else state.incomes.push(rec);}editIncomeId=null;save();closeModal('modal-income');render();}
-function deleteIncome(id){if(!confirm('삭제할까요?'))return;state.incomes=state.incomes.filter(i=>i.id!==id);save();render();}
-
-// ── 지출 CRUD ──
-let editExpenseId=null,expCur='KRW';
-function openExpenseModal(){editExpenseId=null;document.getElementById('expense-modal-title').textContent='지출 기록';document.getElementById('exp-month').value=thisMonth();const ea=document.getElementById('exp-amount');ea.value='';ea._bound=false;document.getElementById('exp-memo').value='';document.getElementById('exp-category').value='living';selectExpCur('KRW');bindComma('exp-amount');document.getElementById('modal-expense').classList.add('open');}
-function selectExpCur(c){expCur=c;document.getElementById('exp-cur-krw').classList.toggle('active',c==='KRW');document.getElementById('exp-cur-vnd').classList.toggle('active',c==='VND');}
-function editExpense(id){const exp=state.expenses.find(e=>e.id===id);if(!exp)return;editExpenseId=id;document.getElementById('expense-modal-title').textContent='지출 수정';document.getElementById('exp-month').value=exp.month;document.getElementById('exp-category').value=exp.category||'living';const ea=document.getElementById('exp-amount');ea.value=toComma(String(exp.amount));ea._bound=false;document.getElementById('exp-memo').value=exp.memo||'';selectExpCur(exp.currency||'KRW');bindComma('exp-amount');document.getElementById('modal-expense').classList.add('open');}
-function saveExpense(){const month=document.getElementById('exp-month').value;if(!month)return alert('연월을 선택해주세요');const rec={id:editExpenseId||Date.now(),month,category:document.getElementById('exp-category').value,currency:expCur,amount:fromComma(document.getElementById('exp-amount').value),memo:document.getElementById('exp-memo').value.trim()};if(editExpenseId){const i=state.expenses.findIndex(e=>e.id===editExpenseId);if(i>=0)state.expenses[i]=rec;}else state.expenses.push(rec);editExpenseId=null;save();closeModal('modal-expense');render();}
-function deleteExpense(id){if(!confirm('삭제할까요?'))return;state.expenses=state.expenses.filter(e=>e.id!==id);save();render();}
-
-// ── 자산이동 CRUD ──
-function openTransferModal(){
-  document.getElementById('tr-date').value=new Date().toISOString().slice(0,10);
-  document.getElementById('tr-memo').value='';
-  const fa=document.getElementById('tr-from-amount'),ta=document.getElementById('tr-to-amount');
-  fa.value='';fa._bound=false;ta.value='';ta._bound=false;
-  bindComma('tr-from-amount');bindComma('tr-to-amount');
-  const icm={cash:'💵',stock:'📈',coin:'🪙',realestate:'🏠'};
-  const opts=state.assets.map(a=>`<option value="${a.id}">${icm[a.type]} ${a.name}</option>`).join('');
-  document.getElementById('tr-from').innerHTML=opts;
-  document.getElementById('tr-to').innerHTML=opts;
-  document.getElementById('modal-transfer').classList.add('open');
+function openIncomeModal() {
+  editIncomeId=null;
+  document.getElementById('income-modal-title').textContent='수익 기록';
+  document.getElementById('inc-month').value=thisMonth();
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id=>{const el=document.getElementById(id);el.value='';el._bound=false;});
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);
+  document.getElementById('modal-income').classList.add('open');
 }
-function saveTransfer(){
-  const fromId=parseInt(document.getElementById('tr-from').value),toId=parseInt(document.getElementById('tr-to').value);
-  if(fromId===toId)return alert('출처와 목적지가 같아요');
-  const fromAmt=fromComma(document.getElementById('tr-from-amount').value),toAmt=fromComma(document.getElementById('tr-to-amount').value);
-  if(!fromAmt||!toAmt)return alert('금액을 입력해주세요');
-  const fa=state.assets.find(a=>a.id===fromId),ta=state.assets.find(a=>a.id===toId);
-  if(fa){if(fa.type==='cash')fa.amount=Math.max(0,fa.amount-fromAmt);else if(fa.type==='coin')fa.amount=Math.max(0,fa.amount-fromAmt);else if(fa.type==='realestate')fa.now=Math.max(0,fa.now-fromAmt);}
-  if(ta){if(ta.type==='cash')ta.amount+=toAmt;else if(ta.type==='coin')ta.amount+=toAmt;else if(ta.type==='realestate')ta.now+=toAmt;else if(ta.type==='stock')ta.price=((ta.qty*ta.price)+toAmt)/Math.max(ta.qty,1);}
-  state.transfers.push({id:Date.now(),date:document.getElementById('tr-date').value,fromId,toId,fromAmount:fromAmt,toAmount:toAmt,memo:document.getElementById('tr-memo').value.trim()});
-  save();closeModal('modal-transfer');render();
+function editIncome(id) {
+  const inc=state.incomes.find(i=>i.id===id); if(!inc) return;
+  editIncomeId=id;
+  document.getElementById('income-modal-title').textContent='수익 수정';
+  document.getElementById('inc-month').value=inc.month;
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(id=>{document.getElementById(id)._bound=false;});
+  document.getElementById('inc-salary').value=inc.salary?toComma(String(inc.salary)):'';
+  document.getElementById('inc-incentive').value=inc.incentive?toComma(String(inc.incentive)):'';
+  document.getElementById('inc-extra-vnd').value=inc.extraVnd?toComma(String(inc.extraVnd)):'';
+  document.getElementById('inc-interest').value=inc.interest?toComma(String(inc.interest)):'';
+  document.getElementById('inc-stock').value=inc.stock?toComma(String(inc.stock)):'';
+  document.getElementById('inc-other-krw').value=inc.otherKrw?toComma(String(inc.otherKrw)):'';
+  document.getElementById('inc-coin').value=inc.coin?String(inc.coin):'';
+  ['inc-salary','inc-incentive','inc-extra-vnd','inc-interest','inc-stock','inc-other-krw','inc-coin'].forEach(bindComma);
+  document.getElementById('modal-income').classList.add('open');
 }
-function deleteTransfer(id){if(!confirm('삭제할까요?'))return;state.transfers=state.transfers.filter(t=>t.id!==id);save();render();}
+function saveIncome() {
+  const month=document.getElementById('inc-month').value; if(!month) return alert('연월을 선택해주세요');
+  const newRec={
+    id:editIncomeId||Date.now(), month,
+    salary:fromComma(document.getElementById('inc-salary').value),
+    incentive:fromComma(document.getElementById('inc-incentive').value),
+    extraVnd:fromComma(document.getElementById('inc-extra-vnd').value),
+    interest:fromComma(document.getElementById('inc-interest').value),
+    stock:fromComma(document.getElementById('inc-stock').value),
+    otherKrw:fromComma(document.getElementById('inc-other-krw').value),
+    coin:fromComma(document.getElementById('inc-coin').value),
+  };
 
-// ── 설정 ──
+  if (editIncomeId) {
+    // 수정: 기존 금액 되돌리고 새 금액 반영
+    const old=state.incomes.find(i=>i.id===editIncomeId);
+    if (old) {
+      // 기존 수익 되돌리기
+      state.accounts.VND -= (old.salary||0)+(old.incentive||0)+(old.extraVnd||0);
+      state.accounts.KRW -= (old.interest||0)+(old.stock||0)+(old.otherKrw||0);
+      const coinInvest=state.invests.find(x=>x.type==='coin');
+      if (coinInvest) coinInvest.amount=Math.max(0,coinInvest.amount-(old.coin||0));
+    }
+    const i=state.incomes.findIndex(x=>x.id===editIncomeId);
+    if(i>=0) state.incomes[i]=newRec;
+  } else {
+    // 추가: 같은 달이면 누적
+    const i=state.incomes.findIndex(x=>x.month===month);
+    if(i>=0) {
+      const e=state.incomes[i];
+      state.incomes[i]={...e,salary:e.salary+newRec.salary,incentive:e.incentive+newRec.incentive,extraVnd:e.extraVnd+newRec.extraVnd,interest:e.interest+newRec.interest,stock:e.stock+newRec.stock,otherKrw:e.otherKrw+newRec.otherKrw,coin:e.coin+newRec.coin};
+    } else {
+      state.incomes.push(newRec);
+    }
+  }
+
+  // 계좌 자동 반영
+  state.accounts.VND += (newRec.salary||0)+(newRec.incentive||0)+(newRec.extraVnd||0);
+  state.accounts.KRW += (newRec.interest||0)+(newRec.stock||0)+(newRec.otherKrw||0);
+  // 코인 수익은 코인 자산에 반영
+  if (newRec.coin) {
+    const coinInvest=state.invests.find(x=>x.type==='coin');
+    if (coinInvest) coinInvest.amount+=newRec.coin;
+  }
+
+  editIncomeId=null; save(); closeModal('modal-income'); render();
+}
+function deleteIncome(id) {
+  const inc=state.incomes.find(i=>i.id===id); if(!inc) return;
+  if(!confirm('삭제하면 계좌 잔액도 되돌려져요. 삭제할까요?')) return;
+  // 계좌 되돌리기
+  state.accounts.VND -= (inc.salary||0)+(inc.incentive||0)+(inc.extraVnd||0);
+  state.accounts.KRW -= (inc.interest||0)+(inc.stock||0)+(inc.otherKrw||0);
+  const coinInvest=state.invests.find(x=>x.type==='coin');
+  if (coinInvest&&inc.coin) coinInvest.amount=Math.max(0,coinInvest.amount-inc.coin);
+  state.accounts.KRW=Math.max(0,state.accounts.KRW);
+  state.accounts.VND=Math.max(0,state.accounts.VND);
+  state.incomes=state.incomes.filter(i=>i.id!==id);
+  save(); render();
+}
+
+// ══════════════════════════════
+// 지출 CRUD (계좌 자동 차감)
+// ══════════════════════════════
+let editExpenseId=null, expCur='KRW';
+function openExpenseModal() {
+  editExpenseId=null;
+  document.getElementById('expense-modal-title').textContent='지출 기록';
+  document.getElementById('exp-month').value=thisMonth();
+  const ea=document.getElementById('exp-amount'); ea.value=''; ea._bound=false;
+  document.getElementById('exp-memo').value='';
+  document.getElementById('exp-category').value='living';
+  selectExpCur('KRW'); bindComma('exp-amount');
+  document.getElementById('modal-expense').classList.add('open');
+}
+function selectExpCur(c) { expCur=c; document.getElementById('exp-cur-krw').classList.toggle('active',c==='KRW'); document.getElementById('exp-cur-vnd').classList.toggle('active',c==='VND'); }
+function editExpense(id) {
+  const exp=state.expenses.find(e=>e.id===id); if(!exp) return;
+  editExpenseId=id;
+  document.getElementById('expense-modal-title').textContent='지출 수정';
+  document.getElementById('exp-month').value=exp.month;
+  document.getElementById('exp-category').value=exp.category||'living';
+  const ea=document.getElementById('exp-amount'); ea.value=toComma(String(exp.amount)); ea._bound=false;
+  document.getElementById('exp-memo').value=exp.memo||'';
+  selectExpCur(exp.currency||'KRW'); bindComma('exp-amount');
+  document.getElementById('modal-expense').classList.add('open');
+}
+function saveExpense() {
+  const month=document.getElementById('exp-month').value; if(!month) return alert('연월을 선택해주세요');
+  const newRec={id:editExpenseId||Date.now(),month,category:document.getElementById('exp-category').value,currency:expCur,amount:fromComma(document.getElementById('exp-amount').value),memo:document.getElementById('exp-memo').value.trim()};
+
+  if (editExpenseId) {
+    // 기존 지출 되돌리기
+    const old=state.expenses.find(e=>e.id===editExpenseId);
+    if (old) state.accounts[old.currency||'KRW']+=old.amount||0;
+    const i=state.expenses.findIndex(e=>e.id===editExpenseId);
+    if(i>=0) state.expenses[i]=newRec;
+  } else {
+    state.expenses.push(newRec);
+  }
+
+  // 계좌 자동 차감
+  state.accounts[newRec.currency]=Math.max(0,(state.accounts[newRec.currency]||0)-newRec.amount);
+
+  editExpenseId=null; save(); closeModal('modal-expense'); render();
+}
+function deleteExpense(id) {
+  const exp=state.expenses.find(e=>e.id===id); if(!exp) return;
+  if(!confirm('삭제하면 계좌 잔액도 되돌려져요. 삭제할까요?')) return;
+  // 계좌 되돌리기
+  state.accounts[exp.currency||'KRW']+=(exp.amount||0);
+  state.expenses=state.expenses.filter(e=>e.id!==id);
+  save(); render();
+}
+
+// ══════════════════════════════
+// 설정
+// ══════════════════════════════
 let curSettingKey='';
 const settingCfg={goal:{title:'목표 자산',label:'금액 (원화)',hint:'예) 100,000,000 (1억원)',key:'goal'}};
-function openSettingModal(t){curSettingKey=t;const c=settingCfg[t];document.getElementById('setting-modal-title').textContent=c.title;document.getElementById('setting-modal-label').textContent=c.label;document.getElementById('setting-modal-hint').textContent=c.hint;const el=document.getElementById('setting-modal-input');const v=state.settings[c.key];el.value=v?toComma(String(v)):'';el._bound=false;bindComma('setting-modal-input');document.getElementById('modal-setting').classList.add('open');}
-function saveSetting(){const c=settingCfg[curSettingKey];state.settings[c.key]=fromComma(document.getElementById('setting-modal-input').value);save();closeModal('modal-setting');render();}
-
-// ── 모달 ──
-function closeModal(id){document.getElementById(id).classList.remove('open');}
-document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});});
-
-// ── 환율 자동 ──
-async function fetchRates(){
-  try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/KRW');const d=await r.json();state.settings.vndRate=Math.round(10000/d.rates['VND']);state.settings.usdRate=Math.round(1/d.rates['USD']);state.settings.rateUpdatedAt=new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});save();render();}catch(e){render();}
+function openSettingModal(t) {
+  curSettingKey=t; const c=settingCfg[t];
+  document.getElementById('setting-modal-title').textContent=c.title;
+  document.getElementById('setting-modal-label').textContent=c.label;
+  document.getElementById('setting-modal-hint').textContent=c.hint;
+  const el=document.getElementById('setting-modal-input');
+  const v=state.settings[c.key]; el.value=v?toComma(String(v)):''; el._bound=false;
+  bindComma('setting-modal-input');
+  document.getElementById('modal-setting').classList.add('open');
+}
+function saveSetting() {
+  const c=settingCfg[curSettingKey];
+  state.settings[c.key]=fromComma(document.getElementById('setting-modal-input').value);
+  save(); closeModal('modal-setting'); render();
 }
 
-initDate();render();fetchRates();
+// ══════════════════════════════
+// 백업/복구
+// ══════════════════════════════
+function exportData() {
+  const json=JSON.stringify(state,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`mymoney_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+}
+function importData(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try {
+      const data=JSON.parse(ev.target.result);
+      if(!data.settings) return alert('올바른 백업 파일이 아니에요');
+      if(!confirm('기존 데이터가 백업 파일로 교체돼요. 계속할까요?')) return;
+      if(!data.accounts) data.accounts={KRW:0,VND:0};
+      if(!data.invests) data.invests=[];
+      if(!data.incomes) data.incomes=[];
+      if(!data.expenses) data.expenses=[];
+      state=data; save(); render();
+      alert('✅ 데이터 복구 완료!');
+    } catch(err) { alert('파일을 읽을 수 없어요'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+// ══════════════════════════════
+// 모달
+// ══════════════════════════════
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('open'); });
+});
+
+// ══════════════════════════════
+// 환율 자동
+// ══════════════════════════════
+async function fetchRates() {
+  try {
+    const r=await fetch('https://api.exchangerate-api.com/v4/latest/KRW');
+    const d=await r.json();
+    state.settings.vndRate=Math.round(10000/d.rates['VND']);
+    state.settings.usdRate=Math.round(1/d.rates['USD']);
+    state.settings.rateUpdatedAt=new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    save(); render();
+  } catch(e) { render(); }
+}
+
+initDate(); render(); fetchRates();
 </script>
 </body>
 </html>
