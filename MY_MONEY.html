@@ -426,8 +426,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:43
 </div>
 
 <script>
-const KEY='mymoney_v3';
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||def();}catch(e){return def();}}
+const KEY='mymoney_v1';
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY))||def();
+    // 구버전 데이터 마이그레이션 (없는 필드 기본값으로 채우기)
+    if(!d.expenses) d.expenses=[];
+    if(!d.transfers) d.transfers=[];
+    if(!d.settings.goal) d.settings.goal=100000000;
+    if(!d.settings.rateUpdatedAt) d.settings.rateUpdatedAt='';
+    return d;
+  }catch(e){return def();}
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 function def(){return{assets:[],incomes:[],expenses:[],transfers:[],settings:{vndRate:52,usdRate:1380,goal:100000000,rateUpdatedAt:''}};}
 let state=load();
