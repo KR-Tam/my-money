@@ -47,6 +47,9 @@ h3 { font-size: .87rem; color: var(--muted); }
 .columns { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: 14px; margin-top: 14px; }
 .sidebar { display: grid; gap: 14px; }
 .panel { background: var(--panel); border: 1px solid var(--stroke); border-radius: 15px; padding: 16px; min-width: 0; }
+.fx-panel { margin-top: 14px; }
+.fx-panel p { margin-top: 6px; }
+.fx-panel a { color: var(--accent); }
 .heading, .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .heading { justify-content: space-between; }
 .actions button { font-size: .81rem; }
@@ -70,6 +73,7 @@ dialog { width: min(100% - 24px, 450px); max-height: 90vh; overflow: auto; borde
 dialog::backdrop { background: #03060cbb; }
 dialog form { display: grid; gap: 13px; }
 .form-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#savings-estimate { grid-column: 1 / -1; }
 .footer { justify-content: flex-end; }
 #ocr-status:not(:empty) { margin: 5px 0; }
 @media (max-width: 720px) {

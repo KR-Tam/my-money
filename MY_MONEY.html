@@ -6,8 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="MY MONEY">
   <title>MY MONEY</title>
-  <link rel="stylesheet" href="assets.css">
-  <script src="assets.js" defer></script>
+  <link rel="stylesheet" href="assets.css?v=savings-fx-1">
+  <script src="assets.js?v=savings-fx-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,15 @@
         <p id="outstanding"></p>
       </div>
       <ul id="categories" class="categories" aria-label="자산 구성"></ul>
+    </section>
+    <section class="panel fx-panel" aria-labelledby="fx-label">
+      <div class="heading">
+        <h2 id="fx-label">최신 기준 환율</h2>
+        <button id="fx-refresh" type="button">환율 갱신</button>
+      </div>
+      <p id="fx-values" role="status"></p>
+      <p class="muted"><span id="fx-date"></span><a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener">ExchangeRate-API</a></p>
+      <p id="fx-applied" class="muted"></p>
     </section>
     <p id="status" class="status" role="status"></p>
     <div class="columns">
@@ -46,7 +55,10 @@
           <form id="rates-form" class="rates">
             <label>10,000 VND당 원화 <input name="vndRate" type="number" min="0.000001" step="any" inputmode="decimal"></label>
             <label>1 USD 또는 USDT당 원화 <input name="usdRate" type="number" min="0.000001" step="any" inputmode="decimal"></label>
-            <button type="submit">이 달 환율 저장</button>
+            <div class="actions">
+              <button type="submit">이 달 환율 저장</button>
+              <button type="button" id="fx-auto">최신 환율 적용</button>
+            </div>
           </form>
           <div class="actions">
             <button id="export" type="button">JSON 내보내기</button>
@@ -74,7 +86,10 @@
       </div>
       <div id="savings-fields" class="form-row" hidden>
         <label>만기일 <input name="maturity" type="date"></label>
-        <label>연이율 (%) <input name="interest" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>기간 (개월) <input name="termMonths" type="number" min="1" max="1200" step="1" inputmode="numeric"></label>
+        <label>연이율 (%) <input name="interest" type="text" inputmode="decimal" placeholder="예: 3.25"></label>
+        <label>월 납입액 <input name="monthlyPayment" type="number" min="0" step="any" inputmode="decimal"></label>
+        <p id="savings-estimate" class="muted" aria-live="polite"></p>
       </div>
       <label id="due-field" hidden>입금 예정일 <input name="due" type="date"></label>
       <p id="asset-error" class="error" role="alert"></p>

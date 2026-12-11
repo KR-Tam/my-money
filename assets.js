@@ -2,6 +2,7 @@
 
 const KEY = 'mymoney_monthly_v1';
 const LEGACY_KEY = 'mymoney_v1';
+const FX_URL = 'https://api.exchangerate-api.com/v4/latest/KRW';
 const TYPES = { savings: '적금', stock: '주식', coin: '코인', cash: '현금', receivable: '미수금' };
 const CURRENCIES = ['KRW', 'VND', 'USD', 'USDT'];
 const LEGACY_TYPE = 'realestate';
@@ -24,6 +25,10 @@ let editId;
 let receiveId;
 let ocrRun = 0;
 let ocrLibrary;
+let fxStatus = '최신 환율 확인 중…';
+let fxPending = false;
+let lastFxCheck = 0;
+let ratesDirty = false;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -103,12 +108,78 @@ function persist(next) {
 }
 
 function draft() {
-  return structuredClone(state.months[month] || { items: [], vndRate: null, usdRate: null });
+  const record = structuredClone(state.months[month] || { items: [], vndRate: null, usdRate: null });
+  if (month === currentMonth && !record.manualRates && latestRates()) copyRates(record, latestRates());
+  return record;
 }
 
 function saveMonth(record) {
   persist({ ...state, months: { ...state.months, [month]: record } });
   render();
+}
+
+function latestRates() {
+  const rates = state.latestRates;
+  return validRate(rates?.vndRate) && validRate(rates?.usdRate) ? rates : null;
+}
+
+function copyRates(record, rates) {
+  record.vndRate = rates.vndRate;
+  record.usdRate = rates.usdRate;
+  record.rateDate = rates.date;
+}
+
+function rateText(rates) {
+  return `10,000 VND = ${rates?.vndRate ? `${moneyFormat.format(rates.vndRate)}원` : '—'} · 1 USD/USDT = ${rates?.usdRate ? `${moneyFormat.format(rates.usdRate)}원` : '—'}`;
+}
+
+function renderRates(applied) {
+  const latest = latestRates();
+  $('fx-values').textContent = latest ? rateText(latest) : '온라인 환율 정보가 없습니다.';
+  const dateLabel = latest?.date ? `${latest.date} 기준` : '';
+  const detail = [dateLabel, fxStatus].filter(Boolean).join(' · ');
+  $('fx-date').textContent = detail ? `${detail} · ` : '';
+  const caption = month !== currentMonth ? '선택한 월' : applied?.manualRates ? '이번 달 수동 환율' : '이번 달 적용 환율';
+  $('fx-applied').textContent = `${caption} · ${rateText(applied)}${applied?.rateDate ? ` · ${applied.rateDate} 기준` : ''}`;
+  $('fx-refresh').disabled = fxPending;
+  $('fx-auto').disabled = !latest;
+}
+
+async function refreshRates() {
+  if (fxPending) return;
+  fxPending = true;
+  lastFxCheck = Date.now();
+  fxStatus = '최신 환율 확인 중…';
+  renderRates(state.months[month] || (month === currentMonth ? latestRates() : null));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(FX_URL, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error('환율 조회 실패');
+    const data = await response.json();
+    const vndRate = Math.round(10000 / data.rates?.VND);
+    const usdRate = Math.round(1 / data.rates?.USD);
+    if (data.base !== 'KRW' || !validRate(vndRate) || !validRate(usdRate)) throw new Error('환율 데이터 오류');
+    const rates = { vndRate, usdRate, date: /^\d{4}-\d{2}-\d{2}$/.test(data.date) ? data.date : '' };
+    const next = { ...state, latestRates: rates };
+    const current = state.months[currentMonth];
+    if (current && !current.manualRates) {
+      const updated = { ...current };
+      copyRates(updated, rates);
+      next.months = { ...state.months, [currentMonth]: updated };
+    }
+    if (JSON.stringify(next) !== JSON.stringify(state)) {
+      try { persist(next); }
+      catch { fxStatus = '환율을 저장하지 못했습니다. 새로고침한 뒤 다시 시도하세요.'; return; }
+    }
+    fxStatus = '';
+  } catch {
+    fxStatus = latestRates() ? '조회 실패 · 마지막 조회값 표시' : '조회 실패 · 저장된 월별 환율 사용';
+  } finally {
+    clearTimeout(timeout);
+    fxPending = false;
+    render();
+  }
 }
 
 function summarize(record) {
@@ -128,6 +199,7 @@ function selectMonth(value) {
     return;
   }
   month = value;
+  ratesDirty = false;
   $('month').value = value;
   setStatus('');
   render();
@@ -136,8 +208,11 @@ function selectMonth(value) {
 function itemDetails(item) {
   const details = [originalAmount(item)];
   if (item.type === 'savings') {
-    if (item.maturity) details.push(`만기 ${item.maturity}`);
+    const estimate = savingsEstimate(item);
+    if (estimate) details.push(`${estimate.start} ~ ${item.maturity} (${item.termMonths}개월)`);
+    else if (item.maturity) details.push(`만기 ${item.maturity}`);
     if (item.interest != null) details.push(`연 ${item.interest}%`);
+    if (estimate?.interest != null) details.push(`예상 만기 이자 ${originalAmount({ ...item, amount: estimate.interest })} (세전)`);
   }
   if (item.type === 'receivable') details.push(item.amount === 0 ? '입금 완료' : item.due ? `예정일 ${item.due}` : '예정일 미정');
   return details.join(' · ');
@@ -158,8 +233,12 @@ function render() {
   $('change').textContent = missing.size ? `${[...missing].join(', ')} 월별 환율을 입력하세요.` : comparable ? `전월 대비 ${delta > 0 ? '+' : ''}${formatWon(delta)}` : '전월 대비 —';
   $('outstanding').textContent = `그중 미수금 ${formatWon(totals.receivable || 0)}${missing.size ? ' (환율 적용분)' : ''}`;
   $('copy').disabled = Boolean(record?.items.length) || !previous?.items.length;
-  ratesForm.elements.vndRate.value = record?.vndRate ?? '';
-  ratesForm.elements.usdRate.value = record?.usdRate ?? '';
+  const appliedRates = record || (month === currentMonth ? latestRates() : null);
+  if (!ratesDirty) {
+    ratesForm.elements.vndRate.value = appliedRates?.vndRate ?? '';
+    ratesForm.elements.usdRate.value = appliedRates?.usdRate ?? '';
+  }
+  renderRates(appliedRates);
 
   $('categories').replaceChildren();
   $('assets').replaceChildren();
@@ -225,9 +304,52 @@ function updateAssetFields() {
   const type = assetForm.elements.type.value;
   $('stock-photo').hidden = type !== 'stock';
   $('savings-fields').hidden = type !== 'savings';
+  for (const input of $('savings-fields').querySelectorAll('input')) input.disabled = type !== 'savings';
   $('due-field').hidden = type !== 'receivable';
   $('name-label').textContent = type === 'receivable' ? '받을 곳' : '자산 이름';
   $('amount-label').textContent = { savings: '누적 납입액', stock: '평가금액', coin: '평가금액', receivable: '받을 잔액' }[type] || '잔액';
+  updateSavingsPreview();
+}
+
+function savingsFields() {
+  const fields = assetForm.elements;
+  const rate = fields.interest.value.trim().replace(',', '.');
+  return {
+    maturity: fields.maturity.value,
+    termMonths: fields.termMonths.value ? fields.termMonths.valueAsNumber : null,
+    interest: rate ? /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(rate) ? Number(rate) : NaN : null,
+    monthlyPayment: fields.monthlyPayment.value ? fields.monthlyPayment.valueAsNumber : null,
+  };
+}
+
+function savingsEstimate({ maturity, termMonths, interest, monthlyPayment }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(maturity) || !Number.isInteger(termMonths) || termMonths < 1 || termMonths > 1200) return null;
+  const maturityDate = new Date(`${maturity}T00:00:00Z`);
+  if (!Number.isFinite(maturityDate.getTime()) || maturityDate.toISOString().slice(0, 10) !== maturity) return null;
+  const [year, monthNumber, day] = maturity.split('-').map(Number);
+  if (year < 1000) return null;
+  function paymentDate(monthsBefore) {
+    const monthIndex = monthNumber - 1 - monthsBefore;
+    const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(year, monthIndex, Math.min(day, lastDay)));
+  }
+  const start = paymentDate(termMonths).toISOString().slice(0, 10);
+  if (!isAmount(interest) || !isAmount(monthlyPayment)) return { start };
+  let totalDays = 0;
+  for (let offset = 1; offset <= termMonths; offset++) {
+    totalDays += (maturityDate - paymentDate(offset)) / 86400000;
+  }
+  return { start, interest: monthlyPayment * (interest / 100) * (totalDays / 365) };
+}
+
+function updateSavingsPreview() {
+  const estimate = savingsEstimate(savingsFields());
+  const currency = assetForm.elements.currency.value;
+  let preview = estimate ? `계산된 시작일 ${estimate.start}.` : '만기일과 기간을 입력하면 시작일을 계산합니다.';
+  if (estimate?.interest != null) {
+    preview += ` 예상 만기 이자 ${originalAmount({ currency, amount: estimate.interest })} (세전, 매월 같은 금액을 단리로 납입).`;
+  } else if (estimate) preview += ' 연이율과 월 납입액을 입력하면 만기 이자를 계산합니다.';
+  $('savings-estimate').textContent = preview;
 }
 
 function openAsset(item) {
@@ -243,7 +365,7 @@ function openAsset(item) {
   if (item?.type === LEGACY_TYPE) options.push([LEGACY_TYPE, '기존 부동산']);
   assetForm.elements.type.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
   assetForm.elements.type.disabled = Boolean(item);
-  for (const field of ['type', 'name', 'currency', 'amount', 'maturity', 'interest', 'due']) {
+  for (const field of ['type', 'name', 'currency', 'amount', 'maturity', 'termMonths', 'interest', 'monthlyPayment', 'due']) {
     if (item?.[field] != null) assetForm.elements[field].value = item[field];
   }
   if (item?.type === 'receivable') assetForm.elements.currency.disabled = true;
@@ -262,8 +384,10 @@ assetForm.addEventListener('submit', event => {
     if (!name || !isAmount(amount)) throw new Error('이름과 올바른 금액을 입력하세요.');
     const item = newItem(type, name, fields.currency.value, amount);
     if (type === 'savings') {
-      item.maturity = fields.maturity.value;
-      item.interest = fields.interest.value === '' ? null : fields.interest.valueAsNumber;
+      const savings = savingsFields();
+      if (savings.interest !== null && !isAmount(savings.interest)) throw new Error('연이율을 숫자로 입력하세요. 예: 3.25');
+      if (savings.monthlyPayment !== null && !isAmount(savings.monthlyPayment)) throw new Error('올바른 월 납입액을 입력하세요.');
+      Object.assign(item, savings);
     }
     if (type === 'receivable') item.due = fields.due.value;
     const record = draft();
@@ -398,6 +522,8 @@ $('stock-file').addEventListener('change', async event => {
 
 $('month').addEventListener('change', event => selectMonth(event.target.value));
 $('add').addEventListener('click', () => openAsset());
+$('savings-fields').addEventListener('input', updateSavingsPreview);
+assetForm.elements.currency.addEventListener('change', updateSavingsPreview);
 assetForm.elements.type.addEventListener('change', () => {
   ocrRun++;
   $('stock-file').value = '';
@@ -428,8 +554,15 @@ $('copy').addEventListener('click', () => {
   if (!previous || state.months[month]?.items.length) return;
   const record = structuredClone(previous);
   record.items = record.items.filter(item => item.type !== 'receivable' || item.amount > 0);
-  record.vndRate = state.months[month]?.vndRate ?? record.vndRate;
-  record.usdRate = state.months[month]?.usdRate ?? record.usdRate;
+  const existing = state.months[month];
+  record.manualRates = Boolean(existing?.manualRates);
+  if (existing?.manualRates) copyRates(record, existing);
+  else if (month === currentMonth && latestRates()) copyRates(record, latestRates());
+  else if (existing) {
+    record.vndRate = existing.vndRate ?? record.vndRate;
+    record.usdRate = existing.usdRate ?? record.usdRate;
+    record.rateDate = existing.rateDate ?? record.rateDate;
+  }
   try {
     saveMonth(record);
     setStatus('지난달 기록을 복사했습니다. 이번 달 잔액과 환율을 확인하세요.');
@@ -438,6 +571,7 @@ $('copy').addEventListener('click', () => {
   }
 });
 
+ratesForm.addEventListener('input', () => { ratesDirty = true; });
 ratesForm.addEventListener('submit', event => {
   event.preventDefault();
   const record = draft();
@@ -445,12 +579,34 @@ ratesForm.addEventListener('submit', event => {
     const value = ratesForm.elements[field].valueAsNumber;
     record[field] = validRate(value) ? value : null;
   }
+  record.manualRates = true;
+  record.rateDate = '';
   try {
+    ratesDirty = false;
     saveMonth(record);
     setStatus('이 달 환율을 저장했습니다.');
   } catch (error) {
     setStatus(error.message);
   }
+});
+
+$('fx-auto').addEventListener('click', () => {
+  const rates = latestRates();
+  if (!rates) return;
+  const record = draft();
+  copyRates(record, rates);
+  record.manualRates = month !== currentMonth;
+  try {
+    ratesDirty = false;
+    saveMonth(record);
+    setStatus('최신 기준 환율을 이 달에 적용했습니다.');
+  } catch (error) {
+    setStatus(error.message);
+  }
+});
+$('fx-refresh').addEventListener('click', refreshRates);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastFxCheck >= 300000) refreshRates();
 });
 
 $('export').addEventListener('click', () => {
@@ -495,3 +651,4 @@ try {
 }
 selectMonth(currentMonth);
 setStatus(startupMessage);
+refreshRates();
