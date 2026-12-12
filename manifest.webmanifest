@@ -1,0 +1,10 @@
+{
+  "id": "/my-money/MY_MONEY.html",
+  "name": "MY MONEY",
+  "short_name": "MY MONEY",
+  "start_url": "./MY_MONEY.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080c14",
+  "theme_color": "#080c14"
+}

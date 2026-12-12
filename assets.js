@@ -2,6 +2,8 @@
 
 const KEY = 'mymoney_monthly_v1';
 const LEGACY_KEY = 'mymoney_v1';
+const UPDATE_MONTH_KEY = 'mymoney_update_month';
+const PAGE_RELEASE = document.querySelector('meta[name="mymoney-release"]')?.content || '';
 const FX_URL = 'https://api.exchangerate-api.com/v4/latest/KRW';
 const TYPES = { savings: '적금', stock: '주식', coin: '코인', cash: '현금', receivable: '미수금' };
 const CURRENCIES = ['KRW', 'VND', 'USD', 'USDT'];
@@ -29,6 +31,11 @@ let fxStatus = '최신 환율 확인 중…';
 let fxPending = false;
 let lastFxCheck = 0;
 let ratesDirty = false;
+let backupPending = false;
+let pendingRelease = '';
+let lastReleaseCheck = 0;
+let checkingRelease = false;
+let applyingRelease = false;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -51,6 +58,64 @@ function previousMonth(value) {
 
 function setStatus(message) {
   $('status').textContent = message;
+}
+
+function applyPendingRelease() {
+  if (!pendingRelease || applyingRelease || document.hidden) return;
+  const notice = $('update-notice');
+  if (ratesDirty || backupPending || document.querySelector('dialog[open]')) {
+    if (notice) {
+      notice.textContent = '새 버전을 찾았습니다. 작성 중인 내용을 마치면 자동으로 적용됩니다.';
+      notice.hidden = false;
+    }
+    return;
+  }
+
+  const target = new URL(location.href);
+  const now = Date.now();
+  if (target.searchParams.get('v') === pendingRelease && now - Number(target.searchParams.get('refresh')) < 60000) return;
+  target.searchParams.set('v', pendingRelease);
+  target.searchParams.set('refresh', String(now));
+  try { sessionStorage.setItem(UPDATE_MONTH_KEY, month); } catch { /* The saved records use localStorage. */ }
+  applyingRelease = true;
+  location.replace(target);
+}
+
+async function checkRelease() {
+  applyPendingRelease();
+  if (applyingRelease || checkingRelease || document.hidden || !/^https?:$/.test(location.protocol)) return;
+  const now = Date.now();
+  if (now - lastReleaseCheck < 1000) return;
+  lastReleaseCheck = now;
+  checkingRelease = true;
+
+  const url = new URL('./MY_MONEY.html', location.href);
+  url.searchParams.set('release-check', String(now));
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  try {
+    const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) return;
+    const release = (await response.text()).match(/<meta name="mymoney-release" content="([a-f0-9]{16})">/)?.[1];
+    if (!release) return;
+    pendingRelease = release === PAGE_RELEASE ? '' : release;
+    if (!pendingRelease && $('update-notice')) $('update-notice').hidden = true;
+    applyPendingRelease();
+  } catch {
+    // Keep the open dashboard usable if the network is unavailable.
+  } finally {
+    clearTimeout(timeout);
+    checkingRelease = false;
+  }
+}
+
+function resumeMonth() {
+  try {
+    const savedMonth = sessionStorage.getItem(UPDATE_MONTH_KEY);
+    sessionStorage.removeItem(UPDATE_MONTH_KEY);
+    if (isMonth(savedMonth)) return savedMonth;
+  } catch { /* The original month is optional. */ }
+  return currentMonth;
 }
 
 function newItem(type, name, currency, amount) {
@@ -276,6 +341,7 @@ function render() {
   }
   if (!record?.items.length) $('assets').append(element('p', '이 달에 기록한 자산이 없습니다.', 'empty'));
   renderTrend();
+  applyPendingRelease();
 }
 
 function renderTrend() {
@@ -654,6 +720,7 @@ assetForm.elements.type.addEventListener('change', () => {
   updateAssetFields();
 });
 $('asset-dialog').addEventListener('close', () => { ocrRun++; });
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', applyPendingRelease);
 for (const control of document.querySelectorAll('[data-close]')) {
   control.addEventListener('click', () => control.closest('dialog').close());
 }
@@ -708,6 +775,7 @@ ratesForm.addEventListener('submit', event => {
     saveMonth(record);
     setStatus('이 달 환율을 저장했습니다.');
   } catch (error) {
+    ratesDirty = true;
     setStatus(error.message);
   }
 });
@@ -718,18 +786,25 @@ $('fx-auto').addEventListener('click', () => {
   const record = draft();
   copyRates(record, rates);
   record.manualRates = month !== currentMonth;
+  const wasDirty = ratesDirty;
   try {
     ratesDirty = false;
     saveMonth(record);
     setStatus('최신 기준 환율을 이 달에 적용했습니다.');
   } catch (error) {
+    ratesDirty = wasDirty;
     setStatus(error.message);
   }
 });
 $('fx-refresh').addEventListener('click', refreshRates);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Date.now() - lastFxCheck >= 300000) refreshRates();
+  if (document.hidden) return;
+  checkRelease();
+  if (Date.now() - lastFxCheck >= 300000) refreshRates();
 });
+window.addEventListener('pageshow', checkRelease);
+window.addEventListener('focus', checkRelease);
+window.addEventListener('online', checkRelease);
 
 $('export').addEventListener('click', () => {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
@@ -740,12 +815,19 @@ $('export').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
-$('import').addEventListener('click', () => $('backup-file').click());
+$('import').addEventListener('click', () => {
+  backupPending = true;
+  $('backup-file').click();
+});
+$('backup-file').addEventListener('cancel', () => {
+  backupPending = false;
+  applyPendingRelease();
+});
 $('backup-file').addEventListener('change', async event => {
   const file = event.target.files[0];
   event.target.value = '';
-  if (!file) return;
   try {
+    if (!file) return;
     const data = readBackup(JSON.parse(await file.text()));
     if (!confirm('현재 월별 기록을 백업 파일의 기록으로 교체할까요?')) return;
     persist(data);
@@ -754,6 +836,9 @@ $('backup-file').addEventListener('change', async event => {
     setStatus('백업을 불러왔습니다.');
   } catch (error) {
     setStatus(`백업을 읽지 못했습니다. ${error.message}`);
+  } finally {
+    backupPending = false;
+    applyPendingRelease();
   }
 });
 
@@ -771,6 +856,8 @@ try {
 } catch {
   startupMessage = '저장된 기록을 불러오지 못했습니다. JSON 백업을 확인하세요.';
 }
-selectMonth(currentMonth);
+selectMonth(resumeMonth());
 setStatus(startupMessage);
 refreshRates();
+checkRelease();
+setInterval(checkRelease, 60000);
