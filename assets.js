@@ -212,7 +212,7 @@ function itemDetails(item) {
     if (estimate) details.push(`${estimate.start} ~ ${item.maturity} (${item.termMonths}개월)`);
     else if (item.maturity) details.push(`만기 ${item.maturity}`);
     if (item.interest != null) details.push(`연 ${item.interest}%`);
-    if (estimate?.interest != null) details.push(`예상 만기 이자 ${originalAmount({ ...item, amount: estimate.interest })} (세전)`);
+    if (estimate?.interest != null) details.push(savingsResult(estimate, item.currency));
   }
   if (item.type === 'receivable') details.push(item.amount === 0 ? '입금 완료' : item.due ? `예정일 ${item.due}` : '예정일 미정');
   return details.join(' · ');
@@ -302,7 +302,8 @@ function renderTrend() {
 
 function updateAssetFields() {
   const type = assetForm.elements.type.value;
-  $('stock-photo').hidden = type !== 'stock';
+  $('asset-photo').hidden = type !== 'stock' && type !== 'savings';
+  $('photo-label').textContent = type === 'savings' ? '적금 상품 사진 또는 캡처' : '주식 자산 캡처';
   $('savings-fields').hidden = type !== 'savings';
   for (const input of $('savings-fields').querySelectorAll('input')) input.disabled = type !== 'savings';
   $('due-field').hidden = type !== 'receivable';
@@ -334,12 +335,18 @@ function savingsEstimate({ maturity, termMonths, interest, monthlyPayment }) {
     return new Date(Date.UTC(year, monthIndex, Math.min(day, lastDay)));
   }
   const start = paymentDate(termMonths).toISOString().slice(0, 10);
-  if (!isAmount(interest) || !isAmount(monthlyPayment)) return { start };
+  if (!isAmount(interest) || !isAmount(monthlyPayment) || monthlyPayment === 0) return { start };
   let totalDays = 0;
   for (let offset = 1; offset <= termMonths; offset++) {
     totalDays += (maturityDate - paymentDate(offset)) / 86400000;
   }
-  return { start, interest: monthlyPayment * (interest / 100) * (totalDays / 365) };
+  const estimatedInterest = monthlyPayment * (interest / 100) * (totalDays / 365);
+  return { start, interest: estimatedInterest, maturityYield: 100 * estimatedInterest / (monthlyPayment * termMonths) };
+}
+
+function savingsResult(estimate, currency) {
+  const amount = originalAmount({ currency, amount: estimate.interest });
+  return `예상 만기 이자 ${amount} · 예상 만기 수익률 ${estimate.maturityYield.toFixed(2)}% (세전)`;
 }
 
 function updateSavingsPreview() {
@@ -347,7 +354,7 @@ function updateSavingsPreview() {
   const currency = assetForm.elements.currency.value;
   let preview = estimate ? `계산된 시작일 ${estimate.start}.` : '만기일과 기간을 입력하면 시작일을 계산합니다.';
   if (estimate?.interest != null) {
-    preview += ` 예상 만기 이자 ${originalAmount({ currency, amount: estimate.interest })} (세전, 매월 같은 금액을 단리로 납입).`;
+    preview += ` ${savingsResult(estimate, currency)}. 매월 같은 금액 납입 및 단리 기준.`;
   } else if (estimate) preview += ' 연이율과 월 납입액을 입력하면 만기 이자를 계산합니다.';
   $('savings-estimate').textContent = preview;
 }
@@ -441,9 +448,18 @@ receiveForm.addEventListener('submit', event => {
   }
 });
 
+const PHOTO_MONEY = /(?:₩|\$|₫|(?:KRW|VND|USD|USDT)\s+)?\s*(?:\d{1,3}(?:[, .]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(?:USDT|KRW|VND|USD|원|₫|동)?/gi;
+
+function photoMoney(value) {
+  const digits = value.replace(/[^0-9,. ]/g, '').trim();
+  const decimal = /([.,])\d{1,2}$/.exec(digits);
+  const amount = Number(decimal ? digits.slice(0, decimal.index).replace(/\D/g, '') + '.' + digits.slice(decimal.index + 1) : digits.replace(/\D/g, ''));
+  const currency = /USDT/i.test(value) ? 'USDT' : /USD|\$/i.test(value) ? 'USD' : /VND|₫|동/i.test(value) ? 'VND' : /KRW|₩|원/i.test(value) ? 'KRW' : '';
+  return digits && isAmount(amount) ? { amount, currency } : null;
+}
+
 function findStockAmounts(text) {
   const labels = /총\s*자산|총\s*평가\s*(?:금액|액)|평가\s*금액|순\s*자산|total\s*(?:assets?|equity|value)|account\s*value|tổng\s*tài\s*sản/i;
-  const money = /(?:₩|\$|₫|(?:KRW|VND|USD|USDT)\s+)?\s*(?:\d{1,3}(?:[, .]\d{3})+|\d+)(?:[.,]\d{1,2})?\s*(?:USDT|KRW|VND|USD|원|₫|동)?/gi;
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const candidates = [];
   for (const [index, line] of lines.entries()) {
@@ -451,16 +467,116 @@ function findStockAmounts(text) {
     if (!label) continue;
     const tail = line.slice(label.index + label[0].length);
     const next = lines[index + 1] || '';
-    for (const raw of (tail.match(money) || (labels.test(next) ? [] : next.match(money)) || [])) {
-      const value = raw.trim();
-      const digits = value.replace(/[^0-9,. ]/g, '').trim();
-      const decimal = /([.,])\d{1,2}$/.exec(digits);
-      const amount = Number(decimal ? digits.slice(0, decimal.index).replace(/\D/g, '') + '.' + digits.slice(decimal.index + 1) : digits.replace(/\D/g, ''));
-      const currency = /USDT/i.test(value) ? 'USDT' : /USD|\$/i.test(value) ? 'USD' : /VND|₫|동/i.test(value) ? 'VND' : /KRW|₩|원/i.test(value) ? 'KRW' : '';
-      if (digits && isAmount(amount) && !candidates.some(item => item.amount === amount && item.currency === currency)) candidates.push({ amount, currency });
+    for (const raw of (tail.match(PHOTO_MONEY) || (labels.test(next) ? [] : next.match(PHOTO_MONEY)) || [])) {
+      const candidate = photoMoney(raw);
+      if (candidate && !candidates.some(item => item.amount === candidate.amount && item.currency === candidate.currency)) candidates.push(candidate);
     }
   }
   return candidates.slice(0, 6);
+}
+
+const SAVINGS_LABELS = {
+  ignore: /최고(?:적용)?(?:연)?(?:이율|금리)|최대(?:연)?(?:이율|금리)|우대(?:연)?(?:이율|금리)|만기(?:예상)?(?:수령액|지급액|원금|이자|수익률)|(?:만기|예상)(?:총)?납입(?:금액|금|액)|계좌번호|account\s*(?:number|no\.?)|maturity\s*(?:amount|value)|bonus\s*rate|maximum\s*(?:annual\s*)?(?:interest\s*)?rate/,
+  name: /상품명|적금명|product\s*name|tên\s*sản\s*phẩm/,
+  maturity: /만기(?:일자|일)|만료일|maturity\s*date|ngày\s*đáo\s*hạn/,
+  opening: /가입(?:일자|일)|개설일|시작일|(?:start|opening)\s*date|ngày\s*mở/,
+  termMonths: /(?:가입|계약|저축|적금|납입)기간|^기간|(?:deposit\s*|savings\s*)?\bterm\b|kỳ\s*hạn/,
+  interest: /적용(?:연)?(?:이율|금리)|연이율|연금리|약정금리|(?:annual\s*(?:interest\s*)?rate|interest\s*rate)|lãi\s*suất/,
+  monthlyPayment: /월(?:별)?(?:납입|적립|불입)(?:금액|금|액)|매월(?:납입|적립)(?:금액|금|액)|monthly\s*(?:payment|deposit|contribution)|(?:số\s*tiền\s*)?gửi\s*hàng\s*tháng/,
+  amount: /(?:현재|총|누계|누적)(?:납입|적립|불입)(?:원금|금액|금|액)|납입원금|현재잔액|적금잔액|(?:paid[- ]in|contributed)\s*principal|current\s*balance|total\s*contributions|số\s*dư|tổng\s*tiền\s*đã\s*gửi/,
+};
+
+function photoDate(value) {
+  const ymd = /\b(\d{4})\s*(?:년|[.\/-])\s*(\d{1,2})\s*(?:월|[.\/-])\s*(\d{1,2})\b/.exec(value);
+  const dmy = /\b(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{4})\b/.exec(value);
+  if (!ymd && !dmy) return null;
+  const [, year, monthNumber, day] = ymd || [null, dmy[3], dmy[2], dmy[1]];
+  const iso = `${year}-${monthNumber.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  const date = new Date(`${iso}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : null;
+}
+
+function savingsPhotoValue(key, value) {
+  if (key === 'name') return value.replace(/\s+/g, ' ').trim().slice(0, 100) || null;
+  if (key === 'maturity' || key === 'opening') return photoDate(value);
+  if (key === 'termMonths') {
+    const years = Number(value.match(/(\d+)\s*(?:년|years?|năm)/i)?.[1] || 0);
+    const months = Number(value.match(/(\d+)\s*(?:개\s*월|월|months?|tháng)/i)?.[1] || 0);
+    const term = years * 12 + months;
+    return term > 0 && term <= 1200 ? term : null;
+  }
+  if (key === 'interest') {
+    const rate = value.match(/(?:^|[^\d.,])([0-9]+(?:[.,]\s*[0-9]+)?)\s*%/);
+    const percent = rate ? Number(rate[1].replace(/\s/g, '').replace(',', '.')) : NaN;
+    return isAmount(percent) ? percent : null;
+  }
+  const compactWon = /^(\d+(?:[.,]\d+)?)[ \t]*(천만|십만|억|만|천)[ \t]*원?$/.exec(value);
+  if (compactWon) {
+    const units = { 천: 1000, 만: 10000, 십만: 100000, 천만: 10000000, 억: 100000000 };
+    const amount = Number(compactWon[1].replace(',', '.')) * units[compactWon[2]];
+    return isAmount(amount) ? { amount, currency: 'KRW' } : null;
+  }
+  if (/\d[ \t]*(?:천|만|억)/.test(value)) return null;
+  const matches = value.match(PHOTO_MONEY);
+  return matches?.length === 1 ? photoMoney(matches[0]) : null;
+}
+
+function parseSavingsPhoto(text) {
+  const labels = Object.entries(SAVINGS_LABELS);
+  const lines = text.normalize('NFKC').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const segments = lines.map(line => {
+    // Keep the original value text while tolerating OCR-inserted spaces inside Korean labels.
+    const matches = [];
+    for (const [key, label] of labels) {
+      const pattern = label.source.replace(/[가-힣]/g, '$&[ \\t]*');
+      for (const match of line.matchAll(new RegExp(pattern, 'gi'))) {
+        matches.push({ key, index: match.index, end: match.index + match[0].length });
+      }
+    }
+    return matches.sort((a, b) => a.index - b.index || b.end - a.end)
+      .filter((part, index, sorted) => !sorted.slice(0, index).some(previous => previous.end > part.index));
+  });
+  const values = {};
+  for (const [index, line] of lines.entries()) {
+    segments[index].forEach(({ key, end }, position, parts) => {
+      if (key === 'ignore') return;
+      const tail = line.slice(end, parts[position + 1]?.index).replace(/^[\s:|–-]+/, '').trim();
+      const next = segments[index + 1]?.length ? '' : lines[index + 1] || '';
+      const value = savingsPhotoValue(key, tail || (position === parts.length - 1 ? next : ''));
+      if (value !== null) (values[key] ||= []).push(value);
+    });
+  }
+  const fields = {};
+  for (const [key, candidates] of Object.entries(values)) {
+    if (new Set(candidates.map(candidate => JSON.stringify(candidate))).size === 1) fields[key] = candidates[0];
+  }
+  const { amount, monthlyPayment, opening, ...result } = fields;
+  if (!amount?.currency || !monthlyPayment?.currency || amount.currency === monthlyPayment.currency) {
+    if (amount) result.amount = amount.amount;
+    if (monthlyPayment) result.monthlyPayment = monthlyPayment.amount;
+    const currency = amount?.currency || monthlyPayment?.currency;
+    if (currency) result.currency = currency;
+  }
+  return { fields: result, opening };
+}
+
+function applySavingsPhoto(text, formValues) {
+  const { fields, opening } = parseSavingsPhoto(text);
+  const form = assetForm.elements;
+  if (opening && !fields.termMonths && !form.termMonths.value) {
+    const maturity = fields.maturity || form.maturity.value;
+    const [startYear, startMonth] = opening.split('-').map(Number);
+    const [endYear, endMonth] = maturity.split('-').map(Number);
+    const termMonths = (endYear - startYear) * 12 + endMonth - startMonth;
+    if (savingsEstimate({ maturity, termMonths })?.start === opening) fields.termMonths = termMonths;
+  }
+  const changes = Object.entries(fields).filter(([key]) => form[key].value === formValues[key]);
+  for (const [key, value] of changes) form[key].value = value;
+  updateSavingsPreview();
+  const missing = { name: '상품명', amount: '누적 납입액', maturity: '만기일', termMonths: '기간', interest: '연이율', monthlyPayment: '월 납입액' };
+  const unfilled = Object.entries(missing).filter(([key]) => !form[key].value).map(([, label]) => label);
+  const status = changes.length ? '사진에서 읽어 채운 값과 통화를 확인한 뒤 저장하세요.' : '자동으로 채울 값을 찾지 못했습니다. 사진을 확인하고 직접 입력하세요.';
+  $('ocr-status').textContent = unfilled.length && changes.length ? `${status} 빈 항목: ${unfilled.join(', ')}.` : status;
 }
 
 function loadOcr() {
@@ -476,10 +592,12 @@ function loadOcr() {
   return ocrLibrary;
 }
 
-$('stock-file').addEventListener('change', async event => {
+$('asset-file').addEventListener('change', async event => {
   const file = event.target.files[0];
+  const type = assetForm.elements.type.value;
+  const formValues = Object.fromEntries([...assetForm.elements].filter(field => field.name).map(field => [field.name, field.value]));
   const run = ++ocrRun;
-  const active = () => run === ocrRun && $('asset-dialog').open && assetForm.elements.type.value === 'stock';
+  const active = () => run === ocrRun && $('asset-dialog').open && assetForm.elements.type.value === type;
   const status = $('ocr-status');
   const options = $('ocr-options');
   options.replaceChildren();
@@ -489,7 +607,7 @@ $('stock-file').addEventListener('change', async event => {
     status.textContent = '20MB 이하의 이미지 파일을 선택하세요.';
     return;
   }
-  status.textContent = '캡처에서 금액을 읽는 중입니다.';
+  status.textContent = type === 'savings' ? '사진에서 적금 정보를 읽는 중입니다.' : '캡처에서 금액을 읽는 중입니다.';
   let worker;
   try {
     const tesseract = await loadOcr();
@@ -498,6 +616,10 @@ $('stock-file').addEventListener('change', async event => {
     if (!active()) return;
     const result = await worker.recognize(file);
     if (!active()) return;
+    if (type === 'savings') {
+      applySavingsPhoto(result.data.text, formValues);
+      return;
+    }
     const candidates = findStockAmounts(result.data.text);
     if (!candidates.length) {
       status.textContent = '캡처에서 평가금액을 찾지 못했습니다. 금액을 직접 입력하세요.';
@@ -526,7 +648,7 @@ $('savings-fields').addEventListener('input', updateSavingsPreview);
 assetForm.elements.currency.addEventListener('change', updateSavingsPreview);
 assetForm.elements.type.addEventListener('change', () => {
   ocrRun++;
-  $('stock-file').value = '';
+  $('asset-file').value = '';
   $('ocr-status').textContent = '';
   $('ocr-options').replaceChildren();
   updateAssetFields();

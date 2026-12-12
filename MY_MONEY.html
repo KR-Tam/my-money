@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-title" content="MY MONEY">
   <title>MY MONEY</title>
   <link rel="stylesheet" href="assets.css?v=savings-fx-1">
-  <script src="assets.js?v=savings-fx-1" defer></script>
+  <script src="assets.js?v=savings-photo-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -75,8 +75,8 @@
       <div class="heading"><h2 id="asset-title">자산 추가</h2><button type="button" data-close>닫기</button></div>
       <label>분류 <select name="type" required></select></label>
       <label><span id="name-label">자산 이름</span> <input name="name" required maxlength="100"></label>
-      <div id="stock-photo" hidden>
-        <label>주식 자산 캡처 <input type="file" id="stock-file" accept="image/*"></label>
+      <div id="asset-photo" hidden>
+        <label><span id="photo-label">자산 캡처</span> <input type="file" id="asset-file" accept="image/*"></label>
         <p id="ocr-status" class="muted" role="status"></p>
         <div id="ocr-options" class="actions"></div>
       </div>
