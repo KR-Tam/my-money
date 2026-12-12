@@ -542,18 +542,23 @@ function findStockAmounts(text) {
 }
 
 const SAVINGS_LABELS = {
-  ignore: /최고(?:적용)?(?:연)?(?:이율|금리)|최대(?:연)?(?:이율|금리)|우대(?:연)?(?:이율|금리)|만기(?:예상)?(?:수령액|지급액|원금|이자|수익률)|(?:만기|예상)(?:총)?납입(?:금액|금|액)|계좌번호|account\s*(?:number|no\.?)|maturity\s*(?:amount|value)|bonus\s*rate|maximum\s*(?:annual\s*)?(?:interest\s*)?rate/,
-  name: /상품명|적금명|product\s*name|tên\s*sản\s*phẩm/,
-  maturity: /만기(?:일자|일)|만료일|maturity\s*date|ngày\s*đáo\s*hạn/,
-  opening: /가입(?:일자|일)|개설일|시작일|(?:start|opening)\s*date|ngày\s*mở/,
-  termMonths: /(?:가입|계약|저축|적금|납입)기간|^기간|(?:deposit\s*|savings\s*)?\bterm\b|kỳ\s*hạn/,
-  interest: /적용(?:연)?(?:이율|금리)|연이율|연금리|약정금리|(?:annual\s*(?:interest\s*)?rate|interest\s*rate)|lãi\s*suất/,
-  monthlyPayment: /월(?:별)?(?:납입|적립|불입)(?:금액|금|액)|매월(?:납입|적립)(?:금액|금|액)|monthly\s*(?:payment|deposit|contribution)|(?:số\s*tiền\s*)?gửi\s*hàng\s*tháng/,
-  amount: /(?:현재|총|누계|누적)(?:납입|적립|불입)(?:원금|금액|금|액)|납입원금|현재잔액|적금잔액|(?:paid[- ]in|contributed)\s*principal|current\s*balance|total\s*contributions|số\s*dư|tổng\s*tiền\s*đã\s*gửi/,
+  ignore: /(?:최고|최대|우대|기본)(?:적용)?(?:연)?(?:이율|금리)|만기(?:예상)?(?:수령액|지급액|원금|이자|수익률)|(?:만기|예상)(?:총)?납입(?:금액|금|액)|계좌번호|(?:납입|적립)횟수|account\s*(?:number|no\.?)|maturity\s*(?:amount|value)|bonus\s*rate|maximum\s*(?:annual\s*)?(?:interest\s*)?rate/,
+  name: /상품(?:이름|명)|적금(?:이름|명)|예금과목|product\s*name|tên\s*sản\s*phẩm/,
+  maturity: /만기(?:예정)?(?:일자|일)|계약만료일|만료일|maturity\s*date|ngày\s*đáo\s*hạn/,
+  opening: /(?:가입|신규|개설|시작|약정)(?:일자|일)|(?:start|opening)\s*date|ngày\s*mở/,
+  termMonths: /(?:가입|계약|저축|적금|납입|약정)기간|^기간|(?:deposit\s*|savings\s*)?\bterm\b|kỳ\s*hạn/,
+  interest: /(?:현재적용|최종적용|최종|적용|약정)(?:연)?(?:이율|금리)|연이율|연금리|^(?:금리|이율)(?=[\s:(0-9])|(?:annual\s*(?:interest\s*)?rate|interest\s*rate)|lãi\s*suất/,
+  monthlyPayment: /(?:매월|월별|월)(?:자동이체|납입|적립|불입|이체)(?:금액|금|액)|monthly\s*(?:payment|deposit|contribution)|(?:số\s*tiền\s*)?gửi\s*hàng\s*tháng/,
+  amount: /(?:현재|총|누계|누적)(?:납입|적립|불입)(?:원금|금액|금|액)|(?:납입|적립)(?:금액|금|액)?(?:합계|누계)(?:액)?|납입원금|(?:현재|적금|계좌|예금|납입)잔액|^잔액(?=[\s:(0-9])|(?:paid[- ]in|contributed)\s*principal|current\s*balance|total\s*contributions|số\s*dư|tổng\s*tiền\s*đã\s*gửi/,
 };
 
+const SAVINGS_PATTERNS = Object.entries(SAVINGS_LABELS).map(([key, label]) => [
+  key, new RegExp(label.source.replace(/[가-힣]/g, '$&[ \\t]*'), 'gi'),
+]);
+
 function photoDate(value) {
-  const ymd = /\b(\d{4})\s*(?:년|[.\/-])\s*(\d{1,2})\s*(?:월|[.\/-])\s*(\d{1,2})\b/.exec(value);
+  const ymd = /\b(\d{4})\s*(?:년|[.\/-])\s*(\d{1,2})\s*(?:월|[.\/-])\s*(\d{1,2})\b/.exec(value)
+    || /^(\d{4})(\d{2})(\d{2})$/.exec(value);
   const dmy = /\b(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{4})\b/.exec(value);
   if (!ymd && !dmy) return null;
   const [, year, monthNumber, day] = ymd || [null, dmy[3], dmy[2], dmy[1]];
@@ -572,9 +577,10 @@ function savingsPhotoValue(key, value) {
     return term > 0 && term <= 1200 ? term : null;
   }
   if (key === 'interest') {
-    const rate = value.match(/(?:^|[^\d.,])([0-9]+(?:[.,]\s*[0-9]+)?)\s*%/);
+    const rate = value.match(/(?:^|[^\d.,])([0-9]+(?:[.,]\s*[0-9]+)?)\s*%/)
+      || value.match(/^(?:\(\s*%\s*\)|\(\s*연\s*\)|연)?\s*[:=]?\s*([0-9]+(?:[.,]\s*[0-9]+)?)$/);
     const percent = rate ? Number(rate[1].replace(/\s/g, '').replace(',', '.')) : NaN;
-    return isAmount(percent) ? percent : null;
+    return isAmount(percent) && percent <= 100 ? percent : null;
   }
   const compactWon = /^(\d+(?:[.,]\d+)?)[ \t]*(천만|십만|억|만|천)[ \t]*원?$/.exec(value);
   if (compactWon) {
@@ -588,14 +594,12 @@ function savingsPhotoValue(key, value) {
 }
 
 function parseSavingsPhoto(text) {
-  const labels = Object.entries(SAVINGS_LABELS);
   const lines = text.normalize('NFKC').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const segments = lines.map(line => {
     // Keep the original value text while tolerating OCR-inserted spaces inside Korean labels.
     const matches = [];
-    for (const [key, label] of labels) {
-      const pattern = label.source.replace(/[가-힣]/g, '$&[ \\t]*');
-      for (const match of line.matchAll(new RegExp(pattern, 'gi'))) {
+    for (const [key, pattern] of SAVINGS_PATTERNS) {
+      for (const match of line.matchAll(pattern)) {
         matches.push({ key, index: match.index, end: match.index + match[0].length });
       }
     }
@@ -626,8 +630,38 @@ function parseSavingsPhoto(text) {
   return { fields: result, opening };
 }
 
-function applySavingsPhoto(text, formValues) {
-  const { fields, opening } = parseSavingsPhoto(text);
+function savingsRows(blocks) {
+  const words = (blocks || []).flatMap(block => block.paragraphs.flatMap(paragraph => paragraph.lines.flatMap(line => line.words)))
+    .filter(word => word.text.trim() && word.bbox);
+  const center = word => (word.bbox.y0 + word.bbox.y1) / 2;
+  words.sort((a, b) => center(a) - center(b));
+  const rows = [];
+  for (const word of words) {
+    const y = center(word);
+    const height = word.bbox.y1 - word.bbox.y0;
+    const last = rows.at(-1);
+    if (last && y - last.y <= Math.max(height, last.height) * 0.45) {
+      last.words.push(word);
+    } else rows.push({ y, height, words: [word] });
+  }
+  return rows.map(row => row.words.sort((a, b) => a.bbox.x0 - b.bbox.x0).map(word => word.text).join(' ')).join('\n');
+}
+
+function combineSavingsReads(primary, fallback) {
+  const fields = { ...primary.fields };
+  const mismatch = fields.currency && fallback.fields.currency && fields.currency !== fallback.fields.currency;
+  for (const [key, value] of Object.entries(fallback.fields)) {
+    if (mismatch && ['amount', 'monthlyPayment', 'currency'].includes(key)) continue;
+    fields[key] ??= value;
+  }
+  return { fields, opening: primary.opening || fallback.opening };
+}
+
+function readSavingsRecognition(data) {
+  return combineSavingsReads(parseSavingsPhoto(savingsRows(data.blocks)), parseSavingsPhoto(data.text));
+}
+
+function applySavingsPhoto({ fields, opening }, formValues) {
   const form = assetForm.elements;
   if (opening && !fields.termMonths && !form.termMonths.value) {
     const maturity = fields.maturity || form.maturity.value;
@@ -641,8 +675,31 @@ function applySavingsPhoto(text, formValues) {
   updateSavingsPreview();
   const missing = { name: '상품명', amount: '누적 납입액', maturity: '만기일', termMonths: '기간', interest: '연이율', monthlyPayment: '월 납입액' };
   const unfilled = Object.entries(missing).filter(([key]) => !form[key].value).map(([, label]) => label);
-  const status = changes.length ? '사진에서 읽어 채운 값과 통화를 확인한 뒤 저장하세요.' : '자동으로 채울 값을 찾지 못했습니다. 사진을 확인하고 직접 입력하세요.';
+  const status = changes.length ? '사진에서 읽어 채운 값과 통화를 확인한 뒤 저장하세요.' : '사진에 표시된 적금 항목을 찾지 못했습니다. 항목 이름과 숫자가 함께 보이는 캡처로 다시 시도하세요.';
   $('ocr-status').textContent = unfilled.length && changes.length ? `${status} 빈 항목: ${unfilled.join(', ')}.` : status;
+}
+
+async function prepareOcrImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const photo = new Image();
+      photo.onload = () => resolve(photo);
+      photo.onerror = reject;
+      photo.src = url;
+    });
+    const scale = Math.min(2, 2400 / Math.max(image.naturalWidth, image.naturalHeight), Math.max(1, 870 / image.naturalWidth));
+    const canvas = element('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Invalid image')), 'image/png'));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function loadOcr() {
@@ -669,21 +726,44 @@ $('asset-file').addEventListener('change', async event => {
   options.replaceChildren();
   status.textContent = '';
   if (!file) return;
-  if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) {
+  if (file.size > 20 * 1024 * 1024) {
     status.textContent = '20MB 이하의 이미지 파일을 선택하세요.';
+    event.target.value = '';
     return;
   }
   status.textContent = type === 'savings' ? '사진에서 적금 정보를 읽는 중입니다.' : '캡처에서 금액을 읽는 중입니다.';
+  let ocrImage;
+  try {
+    ocrImage = await prepareOcrImage(file);
+  } catch {
+    if (active()) {
+      status.textContent = '이 사진 형식을 열 수 없습니다. PNG 화면 캡처 또는 JPG 사진으로 다시 선택하세요.';
+      event.target.value = '';
+    }
+    return;
+  }
   let worker;
   try {
+    if (!active()) return;
     const tesseract = await loadOcr();
     if (!active()) return;
     worker = await tesseract.createWorker(['kor', 'eng', 'vie']);
     if (!active()) return;
-    const result = await worker.recognize(file);
+    const result = await worker.recognize(ocrImage, {}, { text: true, blocks: type === 'savings' });
     if (!active()) return;
     if (type === 'savings') {
-      applySavingsPhoto(result.data.text, formValues);
+      let parsed = readSavingsRecognition(result.data);
+      const { fields, opening } = parsed;
+      const missing = !fields.maturity || fields.interest == null || fields.amount == null || fields.monthlyPayment == null || (!fields.termMonths && !opening);
+      if (missing) {
+        status.textContent = '사진에서 나머지 적금 항목을 읽는 중입니다.';
+        try {
+          await worker.setParameters({ tessedit_pageseg_mode: tesseract.PSM.SPARSE_TEXT });
+          const retry = await worker.recognize(ocrImage, {}, { text: true, blocks: true });
+          parsed = combineSavingsReads(parsed, readSavingsRecognition(retry.data));
+        } catch { /* Keep any values read on the first pass. */ }
+      }
+      if (active()) applySavingsPhoto(parsed, formValues);
       return;
     }
     const candidates = findStockAmounts(result.data.text);
@@ -702,7 +782,10 @@ $('asset-file').addEventListener('change', async event => {
     }
     if (candidates.length === 1) applyCandidate(candidates[0]);
   } catch {
-    if (active()) status.textContent = '캡처를 읽지 못했습니다. 다른 이미지로 다시 시도하거나 직접 입력하세요.';
+    if (active()) {
+      status.textContent = '사진 인식에 실패했습니다. 인터넷 연결을 확인하고 사진을 다시 선택하세요.';
+      event.target.value = '';
+    }
   } finally {
     if (worker) await worker.terminate().catch(() => {});
   }
